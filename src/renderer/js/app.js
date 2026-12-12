@@ -16,7 +16,7 @@
   function homeAppbar() {
     const bar = document.getElementById('appbar');
     App.put(App.clear(bar),
-      h('span', { class: 'logo' }), h('span', { class: 'b', text: 'Agentic Git Manager' }),
+      h('span', { class: 'logo' }), h('span', { class: 'b', text: 'GitGoing' }),
       h('span', { class: 'spacer' }),
       h('button', { class: 'btn gh', on: { click: () => App.Console.toggle() } }, icon('term'), 'Console'),
       h('button', { class: 'btn gh', on: { click: () => App.Settings.open('accounts') } }, icon('user'), 'Accounts'),

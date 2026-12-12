@@ -5,12 +5,30 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test"
+    "test": "node --test",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "local.agentic-git-manager",
+    "productName": "GitGoing",
+    "directories": { "output": "dist" },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!node_modules/node-pty/{src,deps,third_party,scripts,typings,build}/**",
+      "!node_modules/node-pty/prebuilds/{darwin-*,win32-arm64}/**",
+      "!node_modules/node-pty/**/*.pdb"
+    ],
+    "asarUnpack": ["node_modules/node-pty/**"],
+    "npmRebuild": false,
+    "win": { "target": "portable", "signAndEditExecutable": false },
+    "portable": { "artifactName": "AgenticGitManager-${version}-portable.exe" }
   },
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^33.2.1"
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",

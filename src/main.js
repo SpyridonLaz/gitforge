@@ -7,12 +7,11 @@ const { kickoff } = require('./kickoff');
 const A = require('./accounts');
 const { ConsoleManager } = require('./console');
 
-// The workspace is the folder that holds all projects. This app lives at
-// <workspace>/agentic-git-manager, so the workspace is its parent. Allow an
-// override via AGM_WORKSPACE for anyone who puts the app elsewhere.
-const WORKSPACE = process.env.AGM_WORKSPACE
-  ? path.resolve(process.env.AGM_WORKSPACE)
-  : path.resolve(__dirname, '..', '..');
+const W = require('./workspace');
+
+// The workspace is the folder that holds all projects. Set once at startup
+// (see resolveWorkspace in workspace.js); never changes while running.
+let WORKSPACE = null;
 
 // Guard: a repo path handed from the renderer must sit inside the workspace.
 function assertInWorkspace(p) {
@@ -35,7 +34,7 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 620,
     backgroundColor: '#111317',
-    title: 'Agentic Git Manager',
+    title: 'GitGoing',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -208,7 +207,58 @@ function registerIpc() {
 
 function arr(v) { return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; }
 
+// Pick the workspace before any window or IPC exists. Packaged builds remember
+// the folder in userData/settings.json; if nothing is found, ask once.
+function askForWorkspace(documentsDir) {
+  for (;;) {
+    const res = dialog.showOpenDialogSync({
+      title: 'Choose the folder that holds your projects',
+      defaultPath: documentsDir || undefined,
+      properties: ['openDirectory'],
+    });
+    const dir = res && res[0];
+    if (!dir) return null;
+    const c = W.checkPicked(dir);
+    if (!c.ok) {
+      dialog.showMessageBoxSync({ type: 'warning', title: 'GitGoing', message: c.reason });
+      continue;
+    }
+    if (c.marker) return dir;
+    const use = dialog.showMessageBoxSync({
+      type: 'question',
+      title: 'GitGoing',
+      message: `"${dir}" has no .agentic\\AGENT.md, so it may not be your projects folder.`,
+      detail: 'The app can only read and change repositories inside this folder.',
+      buttons: ['Pick another folder', 'Use this folder'],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (use === 1) return dir;
+  }
+}
+
+function pickWorkspace() {
+  const settingsFile = path.join(app.getPath('userData'), 'settings.json');
+  let documentsDir = null;
+  try { documentsDir = app.getPath('documents'); } catch { /* no Documents folder */ }
+  const r = W.resolveWorkspace({
+    packaged: app.isPackaged,
+    srcDir: __dirname,
+    exeDir: process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(process.execPath),
+    documentsDir,
+    settingsFile,
+  });
+  const dir = r.dir || askForWorkspace(documentsDir);
+  if (!dir) return null;
+  if (W.shouldSave(r.source)) {
+    try { W.save(settingsFile, dir); } catch { /* not fatal: we ask again next time */ }
+  }
+  return path.resolve(dir);
+}
+
 app.whenReady().then(() => {
+  WORKSPACE = pickWorkspace();
+  if (!WORKSPACE) { app.quit(); return; }
   accounts = new A.AccountStore(path.join(app.getPath('userData'), 'accounts.json'));
   registerIpc();
   createWindow();

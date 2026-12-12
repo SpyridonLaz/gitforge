@@ -1,4 +1,4 @@
-# Agentic Git Manager
+# GitGoing
 
 A desktop git manager (Electron) for every project under the `Projects/` workspace, laid out like the IntelliJ / JetBrains git tool. In each project, code and `.agentic/` changes are shown side by side. A built-in PowerShell console is meant for running Claude Code (or plain git) next to the GUI.
 
@@ -46,6 +46,23 @@ npm install
 npm start
 ```
 The workspace defaults to this app's parent folder (`Projects/`). Override with `AGM_WORKSPACE`.
+
+### Portable .exe
+```powershell
+npm run dist
+```
+This builds `dist\AgenticGitManager-<version>-portable.exe`: one file, nothing to install. It needs Git on PATH. It isn't code-signed, so SmartScreen warns on first run (More info → Run anyway).
+
+How the packaged app picks its workspace:
+1. `AGM_WORKSPACE`
+2. the folder saved from an earlier run (`%APPDATA%\agentic-git-manager\settings.json`; the dev build and the exe share this folder, accounts included)
+3. the first folder with `.agentic\AGENT.md`, searching from the folder that holds the exe upwards
+4. `Documents\Projects`, if it has `.agentic\AGENT.md`
+5. otherwise it asks once, with a folder picker
+
+A drive root, your home folder, or any folder above home is never used as the workspace (steps 2 to 5), because the app may only touch repositories inside it. The picker also asks before it uses a folder without `.agentic\AGENT.md`.
+
+To switch workspaces, delete `settings.json` or set `AGM_WORKSPACE`.
 
 Dev helpers:
 - `node scripts/make-fixture.js <emptyDir>` builds sample repos (branches, tags, stashes, a bare remote, a merge stopped on a conflict).
