@@ -75,6 +75,14 @@ Dev helpers:
 - `node scripts/make-fixture.js <emptyDir>` builds sample repos (branches, tags, stashes, a bare remote, a merge stopped on a conflict).
 - `npx electron scripts/shot.js <outDir> <steps.json>` drives the UI and saves screenshots.
 
+### Release (App Suite Launcher)
+Bump `version` in `package.json`, commit, then push a matching tag:
+```powershell
+git tag v0.1.0
+git push --follow-tags
+```
+The `Launcher release` workflow builds `dist\win-unpacked` (`npm run dist:launcher`), zips it with `scripts\launcher-package.ps1` and publishes `gitgoing-<version>-win-x64.zip` + `SHA256SUMS.txt`. It fails if the tag and `package.json` disagree. The catalog entry is in `launcher-entry.json`.
+
 ## Layout
 - `src/main.js`: Electron main process. Validated IPC, and every repo path is checked to be inside the workspace.
 - `src/preload.js`: the `window.agm` bridge (channel allowlist, terminal I/O).

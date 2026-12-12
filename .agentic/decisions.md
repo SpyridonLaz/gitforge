@@ -6,7 +6,6 @@ Never re-propose a rejected or superseded idea without new information.
 | Question | Options |
 |---|---|
 | Upgrade Electron 33 (npm audit reports high advisories)? | **[Yes, to the current stable, in its own change: re-check node-pty prebuilds]** · stay on 33 |
-| Put the project under git (it has no repository yet)? | **[Yes, `git init` + first commit]** · later |
 
 ## Standing
 | Date | Decision | Why |
@@ -20,6 +19,11 @@ Never re-propose a rejected or superseded idea without new information.
 | 2026-12-12 | Accounts store no secrets: HTTPS via Git Credential Manager, SSH via key path; "Use here" writes local `user.*`, `credential.<host>.username`, `core.sshCommand` | Multi-provider accounts (GitHub/GitLab/…) without handling passwords or tokens. |
 | 2026-12-12 | Conflict chunk counts as decided only when both sides are applied or ignored (JetBrains semantics); Apply with undecided chunks asks first | Matches the JetBrains resolver the user asked for. |
 | 2026-12-12 | Renderer uses classic scripts on `window.App` instead of ES modules | ES modules over `file://` are blocked by Chromium's CORS rules. |
+
+| 2026-12-13 | App Suite Launcher id `gitgoing` (never changes); package = `dist/win-unpacked` zipped, exe `GitGoing.exe` | Launcher contract §3; the id is the install folder. |
+| 2026-12-13 | One version source: `package.json` `version`; CI refuses a tag that doesn't match it | Launcher contract; avoids releases whose zip name and app version disagree. |
+| 2026-12-13 | User data stays in `app.getPath('userData')` (`%APPDATA%gentic-git-manager`); nothing is written beside the exe | Launcher installs each version in a new folder and deletes the old one. |
+| 2026-12-13 | GitHub repo `SpyridonLaz/gitgoing`, public; `main` is the release branch | User's choice. |
 
 ## Superseded
 | Date | Was | Replaced by |

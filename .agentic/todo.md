@@ -1,6 +1,8 @@
 # To do
 
 ## Waiting on the user
+- [ ] Check the first launcher release (Actions → Launcher release for `v0.1.0`) and add `launcher-entry.json` to `app-suite-launcher/catalog/apps.json` (+ optional icon `src/assets/icon.png` → `catalog/icons/gitgoing.png`).
+- [ ] Next release: bump `package.json` `version`, commit, `git tag v<version>`, `git push --follow-tags`.
 - [ ] Answer the open questions in `decisions.md` → Open (Electron upgrade, put this project under git).
 - [ ] Add your real accounts in Remotes & Accounts (GitHub / GitLab …) and try "Use here" on a repo.
 - [ ] Try `claude` in the console on a real project.
@@ -11,5 +13,4 @@
 - [ ] Interactive rebase (reorder / squash / reword) — not built yet.
 - [ ] Two-pane mode toggle for the merge view (only 3-pane exists).
 - [ ] Command palette (Ctrl+K) — planned in the layout gallery, not built.
-- [ ] Packaging (electron-builder) for a Windows installer; node-pty needs its native build bundled.
 - [ ] Re-check the console when Electron is upgraded (node-pty prebuilds must match the Electron ABI).

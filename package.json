@@ -6,7 +6,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win portable",
+    "dist:launcher": "electron-builder --win dir --x64 --publish never"
   },
   "build": {
     "appId": "local.agentic-git-manager",
