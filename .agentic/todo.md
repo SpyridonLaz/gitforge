@@ -1,0 +1,14 @@
+# To do
+
+## Waiting on the user
+- [ ] Answer the open questions in `decisions.md` → Open (Electron upgrade, put this project under git).
+- [ ] Add your real accounts in Remotes & Accounts (GitHub / GitLab …) and try "Use here" on a repo.
+- [ ] Try `claude` in the console on a real project.
+
+## Next
+- [ ] Open LOW risks in `risks.md`: R-18 rollback of a staged rename, R-19 sequencer errors reported as conflicts while conflicts exist, R-6 reads follow in-repo symlinks, R-14 terminals may leak on Ctrl+R reload, R-16 merge view with mixed line endings / delete-modify.
+- [ ] Interactive rebase (reorder / squash / reword) — not built yet.
+- [ ] Two-pane mode toggle for the merge view (only 3-pane exists).
+- [ ] Command palette (Ctrl+K) — planned in the layout gallery, not built.
+- [ ] Packaging (electron-builder) for a Windows installer; node-pty needs its native build bundled.
+- [ ] Re-check the console when Electron is upgraded (node-pty prebuilds must match the Electron ABI).

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- xterm.js injects <style> elements for its themes, hence 'unsafe-inline'
+       for styles only. Scripts stay 'self'. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'" />
+  <title>Agentic Git Manager</title>
+  <link rel="stylesheet" href="../../node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="appbar" id="appbar"></header>
+    <div id="screen">
+      <div id="screen-body"></div>
+      <div class="splitter-h hidden" id="console-split" title="Drag to resize the console"></div>
+      <section id="console" class="hidden" aria-label="Console"></section>
+    </div>
+    <footer class="statusbar" id="statusbar"></footer>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/diffview.js"></script>
+  <script src="js/console.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/changes.js"></script>
+  <script src="js/tree.js"></script>
+  <script src="js/shelf.js"></script>
+  <script src="js/log.js"></script>
+  <script src="js/merge.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/repo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
