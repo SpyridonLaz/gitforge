@@ -104,7 +104,7 @@
     const term = new window.Terminal({
       fontFamily: 'Cascadia Mono, Cascadia Code, Consolas, monospace', fontSize: 13, lineHeight: 1.15,
       cursorBlink: true, scrollback: 10000, allowProposedApi: false,
-      theme: { background: '#0b0c0f', foreground: '#d7dce2', cursor: '#d7dce2', selectionBackground: '#3b82f655' },
+      theme: { background: '#0d0e12', foreground: '#dddfe4', cursor: '#dddfe4', selectionBackground: '#657bd255' },
     });
     const fit = new window.FitAddon.FitAddon();
     term.loadAddon(fit);

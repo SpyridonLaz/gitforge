@@ -267,6 +267,8 @@
       select(c.hash);
       const current = refsData && refsData.current;
       contextMenu(e, [
+        { label: 'Compare with HEAD', icon: 'diff', action: () => ctx.openCompare(c) },
+        '-',
         { label: 'Copy hash', icon: 'list', action: () => navigator.clipboard.writeText(c.hash).catch(() => {}) },
         { label: 'New branch here…', icon: 'branch', action: () => newBranch(c.hash) },
         { label: 'New tag here…', icon: 'tag', action: () => newTag(c.hash) },

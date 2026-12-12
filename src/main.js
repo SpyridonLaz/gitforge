@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Tray, Menu, nativeImage } = require('electron');
 const path = require('node:path');
 const fsp = require('node:fs/promises');
 const G = require('./git');
@@ -8,6 +8,7 @@ const A = require('./accounts');
 const { ConsoleManager } = require('./console');
 
 const W = require('./workspace');
+const T = require('./tray');
 
 // The workspace is the folder that holds all projects. Set once at startup
 // (see resolveWorkspace in workspace.js); never changes while running.
@@ -27,8 +28,79 @@ function assertInWorkspace(p) {
 let accounts = null;
 const consoles = new ConsoleManager();
 
+// ---- window, close-to-tray ----
+let mainWin = null;
+let tray = null;
+let quitting = false; // the app is shutting down: closing the window must not ask or hide
+let asking = false;   // the close prompt is open
+let trayHintShown = false;
+
+const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
+const savedCloseChoice = () => T.normalizeChoice(W.readSetting(settingsFile(), 'closeBehavior'));
+function saveCloseChoice(choice) {
+  try { W.saveSetting(settingsFile(), 'closeBehavior', T.normalizeChoice(choice)); } catch { /* not fatal: we ask again */ }
+}
+
+function quitApp() {
+  quitting = true;
+  app.quit();
+}
+
+function showWindow() {
+  if (!mainWin || mainWin.isDestroyed()) { createWindow(); return; }
+  if (mainWin.isMinimized()) mainWin.restore();
+  mainWin.show();
+  mainWin.focus();
+}
+
+function refreshTrayMenu() {
+  if (!tray) return;
+  tray.setContextMenu(Menu.buildFromTemplate(T.menuTemplate(savedCloseChoice(), {
+    open: showWindow,
+    quit: quitApp,
+    setChoice: (c) => { saveCloseChoice(c); refreshTrayMenu(); },
+  })));
+}
+
+function ensureTray() {
+  if (tray) return;
+  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png')));
+  tray.setToolTip('GitGoing');
+  tray.on('click', showWindow);
+  tray.on('double-click', showWindow);
+  refreshTrayMenu();
+}
+
+function hideToTray(win) {
+  // No tray (icon failed to load, no tray on this desktop): minimize instead,
+  // so the window can still be put away.
+  try { ensureTray(); } catch { tray = null; win.minimize(); return; }
+  win.hide();
+  if (!trayHintShown && process.platform === 'win32') {
+    trayHintShown = true;
+    try { tray.displayBalloon({ title: 'GitGoing is still running', content: 'Click the tray icon to open it. Right-click it to quit.', noSound: true }); } catch { /* balloons are optional */ }
+  }
+}
+
+// Closing the window: stay in the tray, quit, or ask (with "Remember my choice").
+function onClose(win, e) {
+  const act = T.closeAction(savedCloseChoice(), quitting);
+  if (act === 'quit') { if (!quitting) quitApp(); return; } // quit the app (macOS too), not just the window
+  e.preventDefault();
+  if (act === 'tray') { hideToTray(win); return; }
+  if (asking) return;
+  asking = true;
+  dialog.showMessageBox(win, T.PROMPT).then((r) => {
+    const res = T.promptResult(r);
+    if (res.remember) { saveCloseChoice(res.remember); refreshTrayMenu(); }
+    if (res.action === 'tray') hideToTray(win);
+    else if (res.action === 'quit') quitApp();
+  }).catch(() => {}).finally(() => { asking = false; });
+}
+
 function createWindow() {
   const win = new BrowserWindow({
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     width: 1440,
     height: 900,
     minWidth: 1000,
@@ -47,7 +119,9 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   const wc = win.webContents;
-  win.on('closed', () => consoles.killAllFor(wc));
+  mainWin = win;
+  win.on('close', (e) => onClose(win, e));
+  win.on('closed', () => { consoles.killAllFor(wc); if (mainWin === win) mainWin = null; });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
 
@@ -78,7 +152,9 @@ function registerIpc() {
   handle('stage', (p) => G.stage(R(p), arr(p.files)));
   handle('unstage', (p) => G.unstage(R(p), arr(p.files)));
   handle('discard', (p) => G.discard(R(p), arr(p.files), arr(p.untracked)));
-  handle('commit', (p) => G.commit(R(p), p.message, { amend: !!p.amend, signoff: !!p.signoff }));
+  handle('commit', (p) => G.commit(R(p), p.message, { amend: !!p.amend, signoff: !!p.signoff, only: p.only || null }));
+  handle('trackedFiles', (p) => G.trackedFiles(R(p), arr(p.files)));
+  handle('addToGitignore', (p) => G.addToGitignore(R(p), arr(p.files), { untrack: !!p.untrack }));
   handle('lastCommitMessage', (p) => G.lastCommitMessage(R(p)));
   handle('cleanPreview', (p) => G.cleanPreview(R(p)));
   handle('clean', (p) => G.clean(R(p)));
@@ -91,6 +167,8 @@ function registerIpc() {
   handle('graph', (p) => G.graph(R(p), { limit: p.limit, all: p.all !== false, file: p.file || null }));
   handle('commitDetails', (p) => G.commitDetails(R(p), p.hash));
   handle('commitDiff', (p) => G.commitDiff(R(p), p.hash, p.file));
+  handle('compareFiles', (p) => G.compareFiles(R(p), p.rev, p.against || 'HEAD'));
+  handle('compareDiff', (p) => G.compareDiff(R(p), p.rev, p.against || 'HEAD', p.file, p.orig || null));
   handle('cherryPick', (p) => G.cherryPick(R(p), p.hash));
   handle('revert', (p) => G.revert(R(p), p.hash));
   handle('reset', (p) => G.reset(R(p), p.hash, p.mode));
@@ -256,18 +334,31 @@ function pickWorkspace() {
   return path.resolve(dir);
 }
 
-app.whenReady().then(() => {
+// One GitGoing at a time: launching it again brings back the window, even
+// from the tray, instead of starting a second copy.
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+else app.on('second-instance', () => { if (WORKSPACE) showWindow(); });
+
+if (gotLock) app.whenReady().then(() => {
   WORKSPACE = pickWorkspace();
   if (!WORKSPACE) { app.quit(); return; }
   accounts = new A.AccountStore(path.join(app.getPath('userData'), 'accounts.json'));
   registerIpc();
   createWindow();
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(); else showWindow();
   });
 });
 
-app.on('before-quit', () => consoles.killAll());
+// Windows logoff/shutdown skips before-quit: stop the consoles here too.
+app.on('session-end', () => consoles.killAll());
+
+app.on('before-quit', () => {
+  quitting = true;
+  consoles.killAll();
+  if (tray) { tray.destroy(); tray = null; }
+});
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });

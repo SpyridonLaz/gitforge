@@ -19,23 +19,29 @@
     const amend = h('input', { type: 'checkbox' });
     const signoff = h('input', { type: 'checkbox' });
     const accountChip = h('span', { class: 'chip', title: 'Account used for this repository' });
+    // Code and .agentic changes are never committed together: the commit box
+    // works on one side at a time (scope), and the other side stays staged.
+    let scope = null; // 'code' | 'agentic'; null = pick automatically
+    const SCOPES = { code: 'code', agentic: '.agentic' };
+    const scopeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Commit scope' });
     const commitBtn = h('button', { class: 'btn pri', on: { click: () => doCommit(false) } }, 'Commit');
     const commitPushBtn = h('button', { class: 'btn', on: { click: () => doCommit(true) } }, 'Commit and Push…');
     amend.addEventListener('change', async () => {
       if (amend.checked && !msg.value.trim()) msg.value = await api('lastCommitMessage', { repo }).catch(() => '');
-      commitBtn.textContent = amend.checked ? 'Amend' : 'Commit';
+      paintScope();
     });
 
     const el = h('section', { class: 'pane' },
-      h('div', { class: 'ph' }, icon('commit'), 'Commit',
+      h('div', { class: 'ph' }, icon('commit'), 'Changes',
         h('div', { class: 'act' },
           h('button', { class: 'btn xs gh sq', title: 'Refresh (F5)', on: { click: refresh } }, icon('fetch')),
           h('button', { class: 'btn xs gh sq', title: 'Stage all', on: { click: stageAll } }, icon('plus')),
           h('button', { class: 'btn xs gh sq', title: 'Shelve selected changes', on: { click: shelveSelected } }, icon('stash')),
-          h('button', { class: 'btn xs gh sq', title: 'Rollback (discard) selected changes', on: { click: discardSelected } }, icon('undo')))),
+          h('button', { class: 'btn xs gh sq', title: 'Rollback selected changes', on: { click: discardSelected } }, icon('undo')))),
       list,
       h('div', { class: 'commit-box' },
         msg,
+        h('div', { class: 'row', style: { gap: '8px' } }, h('span', { class: 'mu sm', text: 'Commit' }), scopeSeg),
         h('div', { class: 'row', style: { gap: '12px' } },
           h('label', { class: 'check sm' }, amend, 'Amend'),
           h('label', { class: 'check sm' }, signoff, 'Sign-off'),
@@ -68,7 +74,25 @@
       if (conflicted.length) group('conflict', 'Merge conflicts', conflicted, 'erx');
       group('staged', 'Staged', staged);
       group('unstaged', 'Changes', unstaged);
-      commitBtn.disabled = !staged.length && !amend.checked;
+      paintScope();
+    }
+
+    function stagedCount(side) { return status ? status.staged.filter((c) => c.section === side).length : 0; }
+
+    // Keep the chosen side; when it has nothing staged, move to the side that has.
+    function paintScope() {
+      const n = { code: stagedCount('code'), agentic: stagedCount('agentic') };
+      if (!scope || (!n[scope] && !amend.checked)) scope = n.code || !n.agentic ? 'code' : 'agentic';
+      App.clear(scopeSeg);
+      for (const k of Object.keys(SCOPES)) {
+        scopeSeg.appendChild(h('button', {
+          class: `btn xs ${scope === k ? 'on' : ''}`, 'aria-pressed': String(scope === k),
+          title: `Commit only the staged ${SCOPES[k]} changes`,
+          on: { click: () => { scope = k; paintScope(); } },
+        }, SCOPES[k], h('span', { class: 'mu', text: ` ${n[k]}` })));
+      }
+      commitBtn.textContent = `${amend.checked ? 'Amend' : 'Commit'} ${SCOPES[scope]}`;
+      commitBtn.disabled = !n[scope] && !amend.checked;
     }
 
     function group(kind, title, items, cls) {
@@ -111,6 +135,7 @@
         },
       }, cb, h('span', { class: `st st-${letter}`, text: letter }), h('span', { class: 'nm', text: name }),
       dir ? h('span', { class: 'mu sm ell', text: dir }) : null,
+      c.nestedRepo ? h('span', { class: 'chip', title: 'A separate repository inside this one. Open it from the Projects overview.', text: 'repo' }) : null,
       kind === 'conflict' ? h('span', { class: 'end' }, h('button', { class: 'btn xs', text: 'Resolve', on: { click: (e) => { e.stopPropagation(); ctx.openMerge(c.path); } } })) : null);
     }
 
@@ -146,6 +171,7 @@
 
     function open(kind, c, preview) {
       if (kind === 'conflict') { ctx.openMerge(c.path); return; }
+      if (c.nestedRepo) { toast(`${c.path} is a separate repository. Open it from the Projects overview.`, 'info'); return; }
       const source = kind === 'staged' ? 'staged' : c.untracked ? 'untracked' : 'working';
       ctx.openDiff({ file: c.path, source, preview });
     }
@@ -158,7 +184,7 @@
       const items = selected();
       const paths = [...new Set(items.map((x) => x.path))];
       contextMenu(e, [
-        { label: 'Show diff', icon: 'diff', action: () => open(kind, c) },
+        { label: 'Show differences', icon: 'diff', action: () => open(kind, c) },
         { label: 'Open file', icon: 'eye', action: () => ctx.openFile(c.path) },
         { label: 'Show history', icon: 'clock', action: () => App.bus.emit('log:file', c.path) },
         '-',
@@ -167,42 +193,26 @@
         kind === 'staged' ? { label: paths.length > 1 ? `Unstage ${paths.length} files` : 'Unstage', icon: 'undo', action: () => bulk('unstage', paths) } : null,
         kind !== 'conflict' ? { label: 'Shelve…', icon: 'stash', action: shelveSelected } : null,
         '-',
-        kind !== 'conflict' ? { label: 'Rollback (discard)…', icon: 'trash', danger: true, action: discardSelected } : null,
+        kind !== 'conflict' ? { label: paths.length > 1 ? `Add ${paths.length} to .gitignore…` : 'Add to .gitignore', icon: 'x', action: () => App.GitOps.ignore(repo, paths) } : null,
+        '-',
+        kind !== 'conflict' ? { label: 'Rollback changes…', icon: 'trash', danger: true, action: discardSelected } : null,
       ]);
     }
 
     async function bulk(op, files) {
       if (!files.length) return;
-      await run(op === 'stage' ? 'Staging…' : 'Unstaging…', () => api(op, { repo, files }));
+      const r = await run(op === 'stage' ? 'Staging…' : 'Unstaging…', () => api(op, { repo, files }));
+      if (r && r.skipped && r.skipped.length) toast(`Not staged (separate repository): ${r.skipped.join(', ')}. Open it from the Projects overview.`, 'info');
       App.bus.emit('repo:changed');
     }
 
     async function stageAll() {
       if (!status) return;
-      await bulk('stage', status.unstaged.map((c) => c.path));
+      await bulk('stage', status.unstaged.filter((c) => !c.nestedRepo).map((c) => c.path));
     }
 
     async function discardSelected() {
-      const items = selected().filter((x) => x.kind !== 'conflict');
-      if (!items.length) { toast('Select changes in the list first.', 'info'); return; }
-      // A newly added (staged "A") file becomes untracked once unstaged, so
-      // rolling it back means deleting it, like an untracked file.
-      const isNew = (x) => x.change.untracked || (x.kind === 'staged' && x.change.x === 'A');
-      const untracked = [...new Set(items.filter(isNew).map((x) => x.path))];
-      const tracked = [...new Set(items.filter((x) => !isNew(x)).map((x) => x.path))].filter((p) => !untracked.includes(p));
-      const ok = await confirmDestructive({
-        title: `Rollback ${tracked.length + untracked.length} file(s)?`,
-        message: 'Local changes in these files will be thrown away. New (untracked) files will be deleted. Staged changes are unstaged first.',
-        affects: [...tracked.map((p) => `revert  ${p}`), ...untracked.map((p) => `delete  ${p}`)],
-        reversible: false, okLabel: 'Rollback',
-      });
-      if (!ok) return;
-      await run('Rolling back…', async () => {
-        const stagedPaths = items.filter((x) => x.kind === 'staged').map((x) => x.path);
-        if (stagedPaths.length) await api('unstage', { repo, files: stagedPaths });
-        await api('discard', { repo, files: tracked, untracked });
-      }, { okMsg: 'Changes rolled back.' });
-      App.bus.emit('repo:changed');
+      await App.GitOps.rollback(repo, selected());
     }
 
     async function shelveSelected() {
@@ -223,13 +233,28 @@
         });
         if (!ok) return;
       }
+      const side = scope;
       const r = await run(amend.checked ? 'Amending…' : 'Committing…',
-        () => api('commit', { repo, message, amend: amend.checked, signoff: signoff.checked }), { okMsg: 'Committed.' });
+        () => api('commit', { repo, message, amend: amend.checked, signoff: signoff.checked, only: side }), { okMsg: 'Committed.' });
       if (r === undefined) return;
       msg.value = ''; store.set(`draft:${repo}`, '');
-      amend.checked = false; commitBtn.textContent = 'Commit';
+      amend.checked = false;
+      if (r && r.mixed) {
+        // A commit hook re-staged files, so the commit holds both sides.
+        toast('Heads up: a commit hook added files from both code and .agentic to this commit.', 'err');
+      }
+      // The other side still has staged changes (fresh status, not the one from
+      // before the commit): offer it next, with its own message.
+      const other = side === 'code' ? 'agentic' : 'code';
+      try {
+        status = await api('status', { repo });
+        if (stagedCount(other)) { scope = other; toast(`${SCOPES[other]} changes are still staged. Write their own message and commit them separately.`, 'info'); }
+      } catch { /* the refresh below repaints */ }
+      paintScope();
       App.bus.emit('repo:changed');
-      if (andPush) App.Repo.pushDialog(repo);
+      if (msg.isConnected) msg.focus();
+      // Never open the push dialog for a repository the user has switched away from.
+      if (andPush && (!ctx.isCurrent || ctx.isCurrent())) App.Repo.pushDialog(repo);
     }
 
     refresh();

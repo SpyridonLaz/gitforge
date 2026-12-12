@@ -5,7 +5,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const {
-  FS, US, parseStatus, parseLog, parseBranches, parseGraphLog, parseRefs, parseStashList,
+  FS, US, sectionOf, parseStatus, parseLog, parseBranches, parseGraphLog, parseRefs, parseStashList,
   parseRemotes, parseDiff, buildHunkPatch, parseBlame,
 } = require('./git-parse');
 const { layoutGraph } = require('./graph');
@@ -67,17 +67,52 @@ function assertSafeRef(name) {
 
 const MAX_UNTRACKED_DIFF = 2 * 1024 * 1024; // 2 MB — don't load huge files into the UI
 
+// Two paths name the same folder (symlinks / 8.3 names resolved, case-insensitive on Windows).
+function samePath(a, b) {
+  const norm = (p) => {
+    let r = path.resolve(p);
+    try { r = fs.realpathSync.native(r); } catch { /* keep resolved */ }
+    return process.platform === 'win32' ? r.toLowerCase() : r;
+  };
+  return norm(a) === norm(b);
+}
+
+// True only when `dir` is the top folder of its own repository. A plain folder
+// that merely sits inside some other repo (the workspace, Documents, a parent
+// project) is NOT a repo: running git there would act on the parent.
 async function isRepo(dir) {
   try {
-    const { stdout } = await git(dir, ['rev-parse', '--is-inside-work-tree']);
-    return stdout.trim() === 'true';
+    const { stdout } = await git(dir, ['rev-parse', '--show-toplevel']);
+    const top = stdout.trim();
+    return !!top && samePath(top, dir);
   } catch {
     return false;
   }
 }
 
-// List the immediate subfolders of the workspace as projects, with enough
-// state for the projects overview (branch, changes, sync, remotes, conflicts).
+// Folders never searched for inner repositories (dependencies, build output).
+const INNER_SKIP = new Set(['node_modules', 'vendor', 'dist', 'build', 'out', 'target', 'bin', 'obj', 'venv', '__pycache__']);
+const INNER_DEPTH = 3;
+
+// Repositories inside a project folder (e.g. rider-garage/api, rider-garage/app),
+// each with its own .git. Returned as paths relative to `root`, '/'-separated.
+async function findInnerRepos(root, rel = '', depth = 1) {
+  if (depth > INNER_DEPTH) return [];
+  let entries;
+  try { entries = await fsp.readdir(path.join(root, rel), { withFileTypes: true }); } catch { return []; }
+  const found = [];
+  for (const e of entries) {
+    if (!e.isDirectory() || e.name.startsWith('.') || INNER_SKIP.has(e.name)) continue;
+    const sub = rel ? `${rel}/${e.name}` : e.name;
+    if (fs.existsSync(path.join(root, sub, '.git'))) found.push(sub);
+    found.push(...await findInnerRepos(root, sub, depth + 1));
+  }
+  return found;
+}
+
+// List the workspace's projects: every immediate subfolder, plus every
+// repository nested inside one ("rider-garage / api"), each as its own
+// project so its changes are committed on their own.
 async function listProjects(workspaceRoot) {
   let entries;
   try {
@@ -86,16 +121,24 @@ async function listProjects(workspaceRoot) {
     return [];
   }
   const dirs = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.'));
-  const out = await Promise.all(dirs.map((e) => projectInfo(path.join(workspaceRoot, e.name), e.name)));
+  const jobs = [];
+  for (const e of dirs) {
+    const dir = path.join(workspaceRoot, e.name);
+    jobs.push(projectInfo(dir, e.name));
+    for (const rel of await findInnerRepos(dir)) {
+      jobs.push(projectInfo(path.join(dir, ...rel.split('/')), `${e.name} / ${rel.split('/').join(' / ')}`, { parent: e.name }));
+    }
+  }
+  const out = (await Promise.all(jobs)).filter((p) => !p.parent || p.isRepo);
   out.sort((a, b) => a.name.localeCompare(b.name));
   return out;
 }
 
-async function projectInfo(dir, name) {
+async function projectInfo(dir, name, { parent = null } = {}) {
   const repo = await isRepo(dir);
   const hasAgentic = fs.existsSync(path.join(dir, '.agentic'));
   const info = {
-    name, path: dir, isRepo: repo, hasAgentic, branch: null, upstream: null, dirty: 0,
+    name, path: dir, parent, isRepo: repo, hasAgentic, branch: null, upstream: null, dirty: 0,
     staged: 0, conflicts: 0, ahead: 0, behind: 0, remotes: [], lastSubject: '', lastWhen: '',
     operation: null, stashes: 0,
   };
@@ -138,8 +181,36 @@ function hostOf(url) {
   return m ? m[1].toLowerCase() : '';
 }
 
+// An untracked folder that holds its own repository (git lists it as "dir/").
+// Also true when a repository sits deeper inside the folder (sub/inner/.git):
+// git reports only "sub/", and `git add sub/` would embed sub/inner as a gitlink.
+function isNestedRepoPath(repo, file) {
+  try {
+    const abs = resolveInRepo(repo, file);
+    return fs.statSync(abs).isDirectory() && containsRepo(abs, 0);
+  } catch {
+    return false;
+  }
+}
+function containsRepo(dir, depth) {
+  if (fs.existsSync(path.join(dir, '.git'))) return true;
+  if (depth >= 6) return false;
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return false; }
+  return entries.some((e) => e.isDirectory() && !e.isSymbolicLink() && e.name !== 'node_modules' && containsRepo(path.join(dir, e.name), depth + 1));
+}
+
+// Pass a (possibly long) path list on stdin instead of the command line, so a
+// big selection can't overflow the Windows command-line limit.
+function pathspecInput(paths) {
+  return { args: ['--pathspec-from-file=-', '--pathspec-file-nul'], input: paths.join('\0') + '\0' };
+}
+
 async function status(repo) {
-  return parseStatus((await git(repo, ['status', '--porcelain=v1', '-z', '-b'])).stdout);
+  const st = parseStatus((await git(repo, ['status', '--porcelain=v1', '-z', '-b'])).stdout);
+  // Flag inner repositories so the UI never stages or deletes them as files.
+  for (const c of st.unstaged) if (c.untracked && isNestedRepoPath(repo, c.path)) c.nestedRepo = true;
+  return st;
 }
 
 async function diff(repo, file, { staged = false, untracked = false } = {}) {
@@ -166,10 +237,15 @@ async function diff(repo, file, { staged = false, untracked = false } = {}) {
   return (await git(repo, args)).stdout;
 }
 
+// Stage files. Folders holding their own repository are skipped: `git add`
+// would embed them in this repo as a gitlink. Returns { skipped: [paths] }.
 async function stage(repo, files) {
-  if (!files.length) return;
+  if (!files.length) return { skipped: [] };
   files.forEach((f) => resolveInRepo(repo, f));
-  await git(repo, ['add', '--', ...files]);
+  const skipped = files.filter((f) => isNestedRepoPath(repo, f));
+  const rest = files.filter((f) => !skipped.includes(f));
+  if (rest.length) await git(repo, ['add', '--', ...rest]);
+  return { skipped };
 }
 
 async function unstage(repo, files) {
@@ -182,6 +258,8 @@ async function unstage(repo, files) {
 async function discard(repo, files, untrackedFiles = []) {
   files.forEach((f) => resolveInRepo(repo, f));
   untrackedFiles.forEach((f) => resolveInRepo(repo, f));
+  const inner = untrackedFiles.filter((f) => isNestedRepoPath(repo, f));
+  if (inner.length) throw new Error(`Refusing to delete a folder that holds its own repository: ${inner.join(', ')}`);
   if (files.length) {
     // Check first, so one unknown path can't make the whole checkout fail
     // silently (git refuses the entire pathspec list on a single mismatch).
@@ -193,22 +271,109 @@ async function discard(repo, files, untrackedFiles = []) {
   }
   for (const f of untrackedFiles) {
     const abs = resolveInRepo(repo, f); // an escaping entry throws before its own rm
-    try { await fsp.rm(abs, { force: true }); } catch { /* ignore */ }
+    let isDir = false;
+    try { isDir = (await fsp.lstat(abs)).isDirectory(); } catch { continue; }
+    await fsp.rm(abs, { force: true, recursive: isDir });
   }
 }
 
-async function commit(repo, message, { amend = false, signoff = false } = {}) {
-  if (!message || !message.trim()) throw new Error('Commit message is empty.');
-  const tmp = path.join(os.tmpdir(), `agm-commit-${process.pid}-${Date.now()}.txt`);
-  await fsp.writeFile(tmp, message, 'utf8');
+const SCOPE_LABEL = { code: 'code', agentic: '.agentic' };
+
+// For a commit limited to one side (code or .agentic): take every staged entry
+// of the other side out of the index, remembering its exact entry so it can be
+// put back after the commit. Returns null when there is nothing to hide.
+async function hideOtherSide(repo, only, { amend }) {
+  const dir = await gitDir(repo);
+  const has = (p) => dir && fs.existsSync(path.join(dir, p));
+  // A merge / cherry-pick / revert commit records the whole result; it can't be split.
+  if (has('MERGE_HEAD') || has('CHERRY_PICK_HEAD') || has('REVERT_HEAD')) return null;
+
+  const st = await status(repo);
+  if (st.conflicted.length) throw new Error('Resolve the merge conflicts first.');
+  const other = only === 'code' ? 'agentic' : 'code';
+  for (const c of st.staged) {
+    if (c.orig && sectionOf(c.orig) !== sectionOf(c.path)) {
+      throw new Error(`"${c.orig}" → "${c.path}" moves a file between code and .agentic. Unstage it, or stage it as a delete plus an add.`);
+    }
+  }
+  const mine = st.staged.filter((c) => sectionOf(c.path) === only);
+  if (amend) {
+    const head = await commitFiles(repo, 'HEAD');
+    const sides = new Set(head.flatMap((f) => [f.path, f.orig].filter(Boolean)).map(sectionOf));
+    if (sides.size > 1) throw new Error('The last commit mixes code and .agentic changes, so it can\'t be amended as one side only.');
+    if (sides.has(other)) throw new Error(`The last commit only changes ${SCOPE_LABEL[other]}. Switch to ${SCOPE_LABEL[other]} to amend it.`);
+  } else if (!mine.length) {
+    throw new Error(`Nothing staged in ${SCOPE_LABEL[only]}.`);
+  }
+
+  const others = st.staged.filter((c) => sectionOf(c.path) === other);
+  if (!others.length) return null;
+  const paths = [...new Set(others.flatMap((c) => (c.orig ? [c.path, c.orig] : [c.path])))];
+  const want = new Set(paths);
+  const entries = (await git(repo, ['ls-files', '-s', '-z'])).stdout.split('\0').filter(Boolean)
+    .filter((e) => want.has(e.slice(e.indexOf('\t') + 1)));
+  const present = new Set(entries.map((e) => e.slice(e.indexOf('\t') + 1)));
+  const saved = { entries, absent: paths.filter((p) => !present.has(p)) };
+  const hasHead = (await git(repo, ['rev-parse', '--verify', '-q', 'HEAD'], { allowFail: true })).code === 0;
+  const ps = pathspecInput(paths);
   try {
+    if (hasHead) await git(repo, ['reset', '-q', 'HEAD', ...ps.args], { input: ps.input });
+    else await git(repo, ['rm', '--cached', '-q', '-r', '--ignore-unmatch', ...ps.args], { input: ps.input });
+  } catch (e) {
+    await restoreIndex(repo, saved);
+    throw e;
+  }
+  return saved;
+}
+
+// Put back index entries saved by hideOtherSide, byte for byte (blob, mode),
+// so partly staged files stay exactly as they were.
+async function restoreIndex(repo, saved) {
+  // Mode 0 in --index-info removes the entry: absent paths go out the same way.
+  const lines = [...saved.entries, ...saved.absent.map((p) => `0 ${'0'.repeat(40)}\t${p}`)];
+  if (lines.length) await git(repo, ['update-index', '-z', '--index-info'], { input: lines.join('\0') + '\0' });
+}
+
+// Commit what is staged. `only: 'code' | 'agentic'` commits just that side and
+// leaves the other side's staged changes staged, so the two never share a commit.
+async function commit(repo, message, { amend = false, signoff = false, only = null } = {}) {
+  if (!message || !message.trim()) throw new Error('Commit message is empty.');
+  if (only != null && !Object.hasOwn(SCOPE_LABEL, only)) throw new Error('Invalid commit scope.');
+  const hidden = only ? await hideOtherSide(repo, only, { amend }) : null;
+  const tmp = path.join(os.tmpdir(), `agm-commit-${process.pid}-${Date.now()}.txt`);
+  let out;
+  let failure = null;
+  try {
+    await fsp.writeFile(tmp, message, 'utf8');
     const args = ['commit', '-F', tmp];
     if (amend) args.push('--amend');
     if (signoff) args.push('--signoff');
-    return (await git(repo, args)).stdout;
+    out = (await git(repo, args)).stdout;
+  } catch (e) {
+    failure = e;
   } finally {
     fsp.rm(tmp, { force: true }).catch(() => {});
   }
+  if (hidden) {
+    let lastErr = null;
+    for (let i = 0; i < 3; i++) { // a short retry: an editor or agent may hold index.lock for a moment
+      try { await restoreIndex(repo, hidden); lastErr = null; break; } catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 300)); }
+    }
+    if (lastErr) {
+      const what = failure ? 'The commit failed' : 'Committed';
+      // Keep the exact blob ids, so a partly staged version can still be recovered
+      // with `git update-index --index-info`.
+      throw new Error(`${what}, but the other side's staged changes could not be restored (${String(lastErr.stderr || lastErr.message).trim()}). Saved index entries (mode blob stage, path): ${[...hidden.entries.map((x) => x.replace('\t', ' ')), ...hidden.absent.map((p) => `deleted ${p}`)].join('; ')}`);
+    }
+  }
+  if (failure) throw failure;
+  // Which sides the new commit touches. A hook that re-stages files (lint-staged,
+  // `git add -u`) can bring the hidden side back in: report it as `mixed`.
+  let sides = [];
+  if (only) {
+    try { sides = [...new Set((await commitFiles(repo, 'HEAD')).flatMap((f) => [f.path, f.orig].filter(Boolean)).map(sectionOf))]; } catch { /* report nothing */ }
+  }
+  return { output: out, sides, mixed: !!only && sides.length > 1 };
 }
 
 async function lastCommitMessage(repo) {
@@ -250,7 +415,12 @@ async function commitFiles(repo, hash) {
   // changes against the first parent.
   const r = await git(repo, ['diff-tree', '-r', '-M', '--root', '-m', '--first-parent', '--no-commit-id', '--name-status', '-z', hash],
     { allowFail: true });
-  const toks = r.stdout.split('\0').filter((t) => t !== '' && t !== '\n');
+  return parseNameStatusZ(r.stdout);
+}
+
+// `--name-status -z` output → [{ status, path, orig? }].
+function parseNameStatusZ(out) {
+  const toks = out.split('\0').filter((t) => t !== '' && t !== '\n');
   const files = [];
   for (let i = 0; i < toks.length; i++) {
     const code = toks[i].trim();
@@ -258,6 +428,72 @@ async function commitFiles(repo, hash) {
     else if (/^[A-Z]\d*$/.test(code)) { files.push({ status: code[0], path: toks[i + 1] }); i += 1; }
   }
   return files;
+}
+
+// Files that differ between two revisions (any branch), e.g. a commit vs HEAD.
+// Status letters read "from rev to against": A = added since rev.
+async function compareFiles(repo, rev, against = 'HEAD') {
+  assertSafeRef(rev); assertSafeRef(against);
+  const r = await git(repo, ['diff', '--name-status', '-M', '-z', rev, against, '--']);
+  return parseNameStatusZ(r.stdout);
+}
+
+// Diff of one file between two revisions. `orig` is the old name of a rename.
+async function compareDiff(repo, rev, against, file, orig = null) {
+  assertSafeRef(rev); assertSafeRef(against || 'HEAD');
+  resolveInRepo(repo, file);
+  const files = [file];
+  if (orig) { resolveInRepo(repo, orig); files.unshift(orig); }
+  return (await git(repo, ['diff', '-M', rev, against || 'HEAD', '--', ...files])).stdout;
+}
+
+// Which of `paths` (files or folders) git tracks: the tracked files under them.
+async function trackedFiles(repo, paths) {
+  if (!paths.length) return [];
+  paths.forEach((p) => resolveInRepo(repo, p));
+  const r = await git(repo, ['ls-files', '-z', '--', ...paths]);
+  return r.stdout.split('\0').filter(Boolean);
+}
+
+// One .gitignore line matching exactly this repo-relative path.
+function gitignoreLine(file, isDir) {
+  let p = file.replace(/\\/g, '/').replace(/\/+$/, '');
+  p = p.replace(/([\\*?[\]!#])/g, '\\$1').replace(/ +$/, (s) => s.replace(/ /g, '\\ '));
+  return `/${p}${isDir ? '/' : ''}`;
+}
+
+// Add paths to the repo's root .gitignore (no duplicates, keeps the file's
+// line endings). With `untrack`, files git already tracks are removed from the
+// index (`git rm --cached`) but stay on disk. Returns { added, untracked }.
+async function addToGitignore(repo, paths, { untrack = false } = {}) {
+  if (!paths.length) return { added: [], untracked: [] };
+  const lines = paths.map((p) => {
+    const abs = resolveInRepo(repo, p);
+    if (path.relative(repo, abs) === '') throw new Error('Cannot ignore the repository itself.');
+    let isDir = /[\\/]$/.test(p);
+    try { isDir = isDir || fs.statSync(abs).isDirectory(); } catch { /* deleted path: treat as file */ }
+    return gitignoreLine(p, isDir);
+  });
+  // Untrack first: if git refuses, .gitignore is left as it was.
+  let untracked = [];
+  if (untrack) {
+    untracked = await trackedFiles(repo, paths);
+    if (untracked.length) {
+      const ps = pathspecInput(untracked);
+      await git(repo, ['rm', '--cached', '-r', '-q', ...ps.args], { input: ps.input });
+    }
+  }
+  const file = path.join(repo, '.gitignore');
+  let text = '';
+  try { text = await fsp.readFile(file, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const have = new Set(text.split(/\r?\n/).map((l) => l.trim()));
+  const added = [...new Set(lines)].filter((l) => !have.has(l));
+  if (added.length) {
+    const sep = text && !text.endsWith('\n') ? eol : '';
+    await fsp.writeFile(file, text + sep + added.join(eol) + eol, 'utf8');
+  }
+  return { added, untracked };
 }
 
 async function commitDetails(repo, hash) {
@@ -721,7 +957,8 @@ async function setLocalConfig(repo, key, value) {
 
 module.exports = {
   git, isRepo, listProjects, status, diff, stage, unstage, discard, commit, lastCommitMessage,
-  log, graph, commitFiles, commitDetails, commitDiff, showFile, readWorkingFile, listFiles, blame,
+  log, graph, commitFiles, commitDetails, commitDiff, compareFiles, compareDiff, trackedFiles, addToGitignore,
+  findInnerRepos, samePath, showFile, readWorkingFile, listFiles, blame,
   fileDiff, applyHunk,
   refs, branches, checkout, checkoutRemote, createBranch, deleteBranch, deleteRemoteBranch, renameBranch,
   merge, rebase, cherryPick, revert, reset, createTag, deleteTag, pushTag,

@@ -5,8 +5,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 const CHANNELS = new Set([
   'workspace', 'projects',
   'status', 'diff', 'fileDiff', 'applyHunk', 'stage', 'unstage', 'discard', 'commit', 'lastCommitMessage',
+  'trackedFiles', 'addToGitignore',
   'cleanPreview', 'clean', 'listFiles', 'readFile', 'showFile', 'blame',
-  'graph', 'commitDetails', 'commitDiff', 'cherryPick', 'revert', 'reset',
+  'graph', 'commitDetails', 'commitDiff', 'compareFiles', 'compareDiff', 'cherryPick', 'revert', 'reset',
   'refs', 'checkout', 'checkoutRemote', 'createBranch', 'deleteBranch', 'deleteRemoteBranch', 'renameBranch',
   'merge', 'rebase', 'createTag', 'deleteTag', 'pushTag',
   'stashList', 'stashSave', 'stashApply', 'stashDrop', 'stashFiles', 'stashDiff',

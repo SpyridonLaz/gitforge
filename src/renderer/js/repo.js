@@ -1,6 +1,6 @@
 'use strict';
 // Repository screen (IntelliJ layout): tool-window toggles on the left rail
-// (Project tree, Commit, Shelf), editor tabs in the middle (Log, diffs,
+// (Project tree, Commit with Stage / Shelve tabs), editor tabs in the middle (Log, diffs,
 // files, Merge), console docked at the bottom.
 (function (App) {
   const { h, icon, api, run, toast, form, modal, confirmDestructive, contextMenu, store, debounce } = App;
@@ -25,16 +25,22 @@
     Object.assign(S, { rail, dock, dockSplit, tabBar, banner, editor });
     App.resizable(dockSplit, dock, { axis: 'x', key: 'dockW', min: 220, max: 700 });
 
+    // Callbacks from panels ignore results that arrive after the user switched
+    // to another repository, so one repo's status never repaints another's screen.
+    const mine = () => S && S.ctx === ctx;
     const ctx = {
       repo,
-      openDiff, openFile, openMerge, openConflicts: () => openMerge(),
-      onStatus, onShelfCount: (n) => { S.shelfCount = n; paintRail(); },
+      openDiff, openFile, openMerge, openConflicts: () => openMerge(), openCompare,
+      onStatus: (st) => { if (mine()) onStatus(st); },
+      onShelfCount: (n) => { if (mine()) { S.shelfCount = n; paintRail(); paintCommitTabs(); } },
+      isCurrent: mine,
       sequencer,
     };
     S.ctx = ctx;
-    S.panels.commit = App.Changes.create(ctx);
+    S.panels.changes = App.Changes.create(ctx);
     S.panels.tree = App.Tree.create(ctx);
     S.panels.shelf = App.Shelf.create(ctx);
+    S.panels.commit = makeCommitWindow();
     paintRail();
     paintDock();
 
@@ -54,15 +60,42 @@
   const TOOLS = [
     { key: 'tree', label: 'Project files', icon: 'tree' },
     { key: 'commit', label: 'Commit', icon: 'commit' },
-    { key: 'shelf', label: 'Shelf', icon: 'stash' },
   ];
+
+  // Commit tool window: two tabs, Stage (the changes list and commit box) and
+  // Shelve (stashes). The active tab is remembered.
+  function makeCommitWindow() {
+    const tabs = h('div', { class: 'tabs sm', role: 'tablist' });
+    const { changes, shelf } = S.panels;
+    const body = h('div', { class: 'ctw-body' }, changes.el, shelf.el);
+    const el = h('section', { class: 'pane ctw' }, tabs, body);
+    S.commitTabs = tabs;
+    S.commitTab = store.get('commitTab', 'stage') === 'shelve' ? 'shelve' : 'stage';
+    paintCommitTabs();
+    return { el, refresh: () => Promise.all([changes.refresh(), shelf.refresh()]) };
+  }
+
+  function paintCommitTabs() {
+    if (!S || !S.commitTabs) return;
+    const { changes, shelf } = S.panels;
+    const n = S.status ? S.status.staged.length + S.status.unstaged.length + S.status.conflicted.length : 0;
+    const items = [['stage', 'Stage', 'commit', n], ['shelve', 'Shelve', 'stash', S.shelfCount || 0]];
+    App.clear(S.commitTabs);
+    for (const [k, label, ic, count] of items) {
+      S.commitTabs.appendChild(h('div', {
+        class: `tab ${S.commitTab === k ? 'on' : ''}`, role: 'tab', 'aria-selected': String(S.commitTab === k),
+        on: { click: () => { S.commitTab = k; store.set('commitTab', k); paintCommitTabs(); } },
+      }, icon(ic), label, count ? h('span', { class: 'mu sm', text: String(count) }) : null));
+    }
+    changes.el.classList.toggle('hidden', S.commitTab !== 'stage');
+    shelf.el.classList.toggle('hidden', S.commitTab !== 'shelve');
+  }
 
   function paintRail() {
     if (!S) return;
     App.clear(S.rail);
     for (const t of TOOLS) {
-      const badge = t.key === 'commit' && S.status ? S.status.staged.length + S.status.unstaged.length + S.status.conflicted.length
-        : t.key === 'shelf' ? S.shelfCount || 0 : 0;
+      const badge = t.key === 'commit' && S.status ? S.status.staged.length + S.status.unstaged.length + S.status.conflicted.length : 0;
       S.rail.appendChild(h('button', {
         class: `rb ${S.tools[t.key] ? 'on' : ''}`, title: `${t.label} (toggle)`, 'aria-pressed': String(!!S.tools[t.key]), dataset: { tool: t.key },
         on: { click: () => toggleTool(t.key) },
@@ -153,10 +186,41 @@
     return t;
   }
 
-  function openDiff({ file, source, hash, ref, preview }) {
+  // Tab listing the files that differ between a commit (any branch) and HEAD.
+  function openCompare(commit) {
+    const short = commit.shortHash || String(commit.hash).slice(0, 7);
+    openTab(`compare:${commit.hash}`, () => {
+      const list = h('div', { class: 'scroll' });
+      const info = h('span', { class: 'mu sm' });
+      const el = h('div', { class: 'col grow' },
+        h('div', { class: 'toolbar' }, h('span', { class: 'chip ac', text: `${short} ↔ HEAD` }),
+          h('span', { class: 'ell', text: commit.subject || '' }), h('span', { class: 'spacer' }), info,
+          h('button', { class: 'btn xs gh sq', title: 'Refresh', on: { click: () => refreshCompare() } }, icon('fetch'))),
+        list);
+      async function refreshCompare() {
+        let files;
+        try { files = await api('compareFiles', { repo: S.repo, rev: commit.hash, against: 'HEAD' }); } catch (e) { App.clear(list).appendChild(h('div', { class: 'empty erx', text: e.message })); return; }
+        App.clear(list);
+        info.textContent = `${files.length} file${files.length === 1 ? '' : 's'} differ`;
+        if (!files.length) { list.appendChild(h('div', { class: 'empty', text: `No differences: ${short} and HEAD have the same files.` })); return; }
+        for (const f of files) {
+          const name = f.path.split('/').pop();
+          const dir = f.path.slice(0, f.path.length - name.length).replace(/\/$/, '');
+          list.appendChild(h('div', {
+            class: 'r', title: f.orig ? `${f.orig} → ${f.path}` : f.path,
+            on: { click: () => openDiff({ file: f.path, orig: f.orig, source: 'compare', hash: commit.hash, preview: true }) },
+          }, h('span', { class: `st st-${f.status}`, text: f.status }), h('span', { class: 'nm', text: name }), dir ? h('span', { class: 'mu sm ell', text: dir }) : null));
+        }
+      }
+      refreshCompare();
+      return { title: `${short} ↔ HEAD`, icon: 'commit', el, refresh: refreshCompare, tip: `Compare ${short} with HEAD` };
+    }, false);
+  }
+
+  function openDiff({ file, source, hash, ref, orig, preview }) {
     const id = `diff:${source}:${hash || ref || ''}:${file}`;
     openTab(id, () => {
-      const v = App.DiffView.openDiffTab({ repo: S.repo, file, source, hash, ref });
+      const v = App.DiffView.openDiffTab({ repo: S.repo, file, source, hash, ref, orig });
       return { title: v.title, icon: v.icon, el: v.el, refresh: v.refresh, tip: `${file} (${source})` };
     }, preview);
   }
@@ -182,6 +246,7 @@
     S.status = st;
     S.panels.tree.setStatus(st);
     paintRail();
+    paintCommitTabs();
     renderAppbar();
     renderStatusbar();
     paintBanner();
@@ -240,7 +305,7 @@
   async function refresh() {
     if (!S) return;
     await Promise.all([
-      S.panels.commit.refresh(), S.panels.shelf.refresh(), S.panels.tree.refresh(),
+      S.panels.changes.refresh(), S.panels.shelf.refresh(), S.panels.tree.refresh(),
       S.log.refresh(), S.merge && S.merge.el.isConnected ? S.merge.refresh() : null,
     ].filter(Boolean)).catch(() => {});
     const t = S.tabs.find((x) => x.id === S.active);
@@ -248,6 +313,12 @@
   }
 
   // ---------- app bar / status bar ----------
+  // "rider-garage / api" for an inner repository, else the folder name.
+  function projectName(repo) {
+    const p = (App.state.projects || []).find((x) => x.path === repo);
+    return p ? p.name : App.baseName(repo);
+  }
+
   function renderAppbar() {
     const bar = document.getElementById('appbar');
     App.clear(bar);
@@ -256,7 +327,7 @@
       h('span', { class: 'logo' }),
       h('button', { class: 'btn gh', title: 'Projects overview', on: { click: () => App.goHome() } }, icon('home'), 'Projects'),
       h('span', { class: 'mu', text: '/' }),
-      h('button', { class: 'btn gh', title: 'Switch project', on: { click: (e) => projectMenu(e) } }, icon('folder'), h('span', { class: 'b', text: App.baseName(S.repo) }), icon('down')),
+      h('button', { class: 'btn gh', title: 'Switch project', on: { click: (e) => projectMenu(e) } }, icon('folder'), h('span', { class: 'b', text: projectName(S.repo) }), icon('down')),
       h('button', { class: 'btn gh', title: 'Branches', on: { click: (e) => branchMenu(e) } }, icon('branch'), h('span', { class: 'mono', text: st.branch || '—' }),
         st.ahead ? h('span', { class: 'chip ok', text: `↑${st.ahead}` }) : null, st.behind ? h('span', { class: 'chip wa', text: `↓${st.behind}` }) : null, icon('down')),
       h('span', { class: 'sep' }),

@@ -22,7 +22,7 @@
     "asarUnpack": ["node_modules/node-pty/**"],
     "npmRebuild": false,
     "win": { "target": "portable", "signAndEditExecutable": false },
-    "portable": { "artifactName": "AgenticGitManager-${version}-portable.exe" }
+    "portable": { "artifactName": "GitGoing-${version}-portable.exe" }
   },
   "author": "",
   "license": "MIT",

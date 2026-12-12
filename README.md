@@ -6,6 +6,7 @@ A desktop git manager (Electron) for every project under the `Projects/` workspa
 **Projects overview (first screen)**
 - KPI filters: all, with changes, unpushed, behind, conflicts.
 - One card per folder, showing branch, sync state, conflicts, stashes, remotes and last commit.
+- Repositories nested inside a folder (for example `rider-garage/api`, `rider-garage/app`) get their own card, `rider-garage / api`, so each one is committed and pushed on its own. A parent repo never stages an inner repo.
 - Card actions: Open / Resolve, Fetch, Pull, Push, open a console in that project.
 - Folders without git get Initialize git; folders without `.agentic/` get Kickoff `.agentic`.
 - Toolbar: Fetch all, Clone (into the workspace, optionally with an account), Accounts.
@@ -13,8 +14,10 @@ A desktop git manager (Electron) for every project under the `Projects/` workspa
 **Repository screen**
 - **Left rail with tool-window toggles.** Shown windows stack in the left dock, which is resizable.
   - **Project files**: the file tree with change markers.
-  - **Commit**: conflicts / staged / changes, split into code and `.agentic`. Commit box with amend, sign-off and Commit-and-Push.
-  - **Shelf**: stashes. Shelve the selection or everything (incl. untracked); unshelve (apply or pop), into a new branch, or delete.
+  - **Commit**, with two tabs:
+    - **Stage**: conflicts / staged / changes, split into code and `.agentic`. The commit box commits **one side at a time** (Code | .agentic): the other side's staged changes stay staged and get their own commit and message. Amend, sign-off and Commit-and-Push.
+    - **Shelve**: stashes. Shelve the selection or everything (incl. untracked); unshelve (apply or pop), into a new branch, or delete.
+  - Right-click a changed file (Commit list or Project files): Show differences, Add to .gitignore (tracked files are untracked, kept on disk), Rollback changes.
 - **Editor tabs**
   - **Log**: branch tree (local tree / remotes / tags), colored commit graph, commit details.
   - **Diff tabs**: unified or side-by-side, with per-hunk Stage / Unstage / Discard.
@@ -26,12 +29,16 @@ A desktop git manager (Electron) for every project under the `Projects/` workspa
   - Apply non-conflicting, Accept left / right, F7 to navigate, then Apply → Continue / Abort in the banner.
 - **Branch / commit actions**:
   - branches: checkout, new branch, rename, delete (and delete on the remote), merge (--no-ff / squash), rebase
-  - commits: cherry-pick, revert, reset (soft / mixed / hard)
+  - commits: Compare with HEAD (any branch, opens a file list with diffs), cherry-pick, revert, reset (soft / mixed / hard)
   - tags: create, delete, push
 - **Remotes & Accounts**
   - Any number of remotes per repository (add, rename, edit URLs, remove, fetch).
   - Accounts for GitHub, GitLab, Bitbucket, Azure DevOps or a self-hosted host.
   - "Use here" sets the repository's commit name and email, credential username and SSH key.
+- **Tray**
+  - Closing the window asks whether to keep GitGoing in the system tray (with "Remember my choice"), so it opens instantly next time. Consoles keep running while it's hidden.
+  - Tray icon: click to open; right-click for Open, "When closing the window: Ask me / Stay in tray / Quit", and Quit.
+  - Only one GitGoing runs at a time: starting it again brings back the existing window.
 - **Console** (bottom, `Ctrl+``)
   - A real terminal (PowerShell, Command Prompt or Git Bash) opened in the current project.
   - **Pin** keeps it open on every screen; unpinned, it hides when you click elsewhere.
@@ -51,7 +58,7 @@ The workspace defaults to this app's parent folder (`Projects/`). Override with 
 ```powershell
 npm run dist
 ```
-This builds `dist\AgenticGitManager-<version>-portable.exe`: one file, nothing to install. It needs Git on PATH. It isn't code-signed, so SmartScreen warns on first run (More info → Run anyway).
+This builds `dist\GitGoing-<version>-portable.exe`: one file, nothing to install. It needs Git on PATH. It isn't code-signed, so SmartScreen warns on first run (More info → Run anyway).
 
 How the packaged app picks its workspace:
 1. `AGM_WORKSPACE`

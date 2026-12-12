@@ -81,6 +81,19 @@ function save(settingsFile, dir) {
   fs.writeFileSync(settingsFile, JSON.stringify(data, null, 2));
 }
 
+// Any other value kept next to the workspace in settings.json (e.g. closeBehavior).
+function readSetting(settingsFile, key) {
+  return (readSettings(settingsFile) || {})[key];
+}
+
+function saveSetting(settingsFile, key, value) {
+  if (key === 'workspace') throw new Error('Use save() for the workspace.');
+  const data = readSettings(settingsFile) || {};
+  data[key] = value;
+  fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+  fs.writeFileSync(settingsFile, JSON.stringify(data, null, 2));
+}
+
 // Only folders the app found or the user picked are remembered; an env
 // override or the source-tree default never is.
 function shouldSave(source) {
@@ -115,4 +128,4 @@ function resolveWorkspace({ env = process.env, packaged, srcDir, exeDir, documen
   return { dir: null, source: 'ask' };
 }
 
-module.exports = { resolveWorkspace, save, shouldSave, checkPicked, isWorkspace, isTooBroad, findUp };
+module.exports = { resolveWorkspace, save, readSetting, saveSetting, shouldSave, checkPicked, isWorkspace, isTooBroad, findUp };
