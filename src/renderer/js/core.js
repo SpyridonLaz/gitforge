@@ -282,11 +282,13 @@ window.App = window.App || {};
     return h0 ? h0 : 'local';
   };
   const baseName = (p) => (p || '').split(/[\\/]/).filter(Boolean).pop() || p;
+  // Current value of a theme variable from styles.css (e.g. '--term'); fallback when unset.
+  const cssVar = (name, fallback = '') => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
   Object.assign(App, {
     h, append, put, clear, icon, svg, api, bus, store, toast, busy, run, modal, form, confirmDestructive,
-    contextMenu, closeMenu, resizable, providerName, baseName, debounce,
+    contextMenu, closeMenu, resizable, providerName, baseName, debounce, cssVar,
     state: { workspace: null, projects: [], repo: null, screen: 'home' },
   });
 })(window.App);

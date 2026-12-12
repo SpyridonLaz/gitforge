@@ -9,6 +9,7 @@ const { ConsoleManager } = require('./console');
 
 const W = require('./workspace');
 const T = require('./tray');
+const TB = require('./titlebar');
 
 // The workspace is the folder that holds all projects. Set once at startup
 // (see resolveWorkspace in workspace.js); never changes while running.
@@ -105,8 +106,11 @@ function createWindow() {
     height: 900,
     minWidth: 1000,
     minHeight: 620,
-    backgroundColor: '#111317',
+    backgroundColor: '#090a0d', // = --bg (dark) in styles.css, so the first frame matches the theme
     title: 'GitGoing',
+    // One bar: the app bar is the title bar; Windows draws only its buttons over it.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { ...TB.DARK, height: TB.OVERLAY_HEIGHT },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -262,6 +266,11 @@ function registerIpc() {
     shell: p.shell, cwd: p.repo ? R(p) : WORKSPACE, cols: p.cols, rows: p.rows,
   }));
   ipcMain.on('term:write', (e, p) => { try { consoles.write(e.sender, p.id, p.data); } catch { /* gone */ } });
+  ipcMain.on('window:titlebar', (e, p) => {
+    const c = TB.overlayColors(p);
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (c && win && !win.isDestroyed()) { try { win.setTitleBarOverlay(c); } catch { /* not supported here */ } }
+  });
   ipcMain.on('term:resize', (e, p) => consoles.resize(e.sender, p.id, p.cols, p.rows));
   handle('term:kill', async (p, e) => consoles.kill(e.sender, p.id));
 

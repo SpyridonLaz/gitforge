@@ -1,0 +1,1050 @@
+{
+  "color": {
+    "neutral": {
+      "50": {
+        "$type": "color",
+        "$value": "#edeef2"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#0f1015"
+      },
+      "25": {
+        "$type": "color",
+        "$value": "#fdfefe"
+      },
+      "925": {
+        "$type": "color",
+        "$value": "#15171e"
+      },
+      "75": {
+        "$type": "color",
+        "$value": "#e4e6ec"
+      },
+      "850": {
+        "$type": "color",
+        "$value": "#242733"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#2c313f"
+      },
+      "225": {
+        "$type": "color",
+        "$value": "#babfcf"
+      },
+      "725": {
+        "$type": "color",
+        "$value": "#3b4154"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#1a1c23"
+      },
+      "80": {
+        "$type": "color",
+        "$value": "#e5e6eb"
+      },
+      "625": {
+        "$type": "color",
+        "$value": "#535a6e"
+      },
+      "325": {
+        "$type": "color",
+        "$value": "#9fa5b7"
+      },
+      "425": {
+        "$type": "color",
+        "$value": "#858ca3"
+      },
+      "550": {
+        "$type": "color",
+        "$value": "#656d86"
+      },
+      "30": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "975": {
+        "$type": "color",
+        "$value": "#0c0c0c"
+      },
+      "955": {
+        "$type": "color",
+        "$value": "#0d0e12"
+      },
+      "960": {
+        "$type": "color",
+        "$value": "#111111"
+      },
+      "125": {
+        "$type": "color",
+        "$value": "#d7dce2"
+      },
+      "980-a55": {
+        "$type": "color",
+        "$value": "#05070a8c"
+      }
+    },
+    "bg": {
+      "canvas": {
+        "$type": "color",
+        "$value": "{color.neutral.50}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--bg",
+            "modes": {
+              "dark": "{color.neutral.950}"
+            }
+          }
+        }
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.neutral.25}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--p1",
+            "modes": {
+              "dark": "{color.neutral.925}"
+            }
+          }
+        }
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{color.blue.25}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--p2",
+            "modes": {
+              "dark": "{color.blue.875}"
+            }
+          }
+        }
+      },
+      "control-hover": {
+        "$type": "color",
+        "$value": "{color.neutral.75}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--p3",
+            "modes": {
+              "dark": "{color.neutral.850}"
+            }
+          }
+        }
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{color.blue.625-a16}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--sel",
+            "modes": {
+              "dark": "{color.blue.475-a22}"
+            }
+          }
+        }
+      },
+      "terminal": {
+        "$type": "color",
+        "$value": "{color.neutral.955}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--term"
+          }
+        }
+      },
+      "overlay": {
+        "$type": "color",
+        "$value": "{color.neutral.980-a55}",
+        "$extensions": {
+          "theme-builder": {
+            "source": ".modal-back rgba(5,7,10,.55)"
+          }
+        }
+      }
+    },
+    "blue": {
+      "25": {
+        "$type": "color",
+        "$value": "#f4f5f8"
+      },
+      "875": {
+        "$type": "color",
+        "$value": "#1b1e27"
+      },
+      "150": {
+        "$type": "color",
+        "$value": "#d2d5e0"
+      },
+      "625": {
+        "$type": "color",
+        "$value": "#354fb6"
+      },
+      "475": {
+        "$type": "color",
+        "$value": "#657bd2"
+      },
+      "375": {
+        "$type": "color",
+        "$value": "#8294dc"
+      },
+      "625-a12": {
+        "$type": "color",
+        "$value": "#354fb61f"
+      },
+      "475-a16": {
+        "$type": "color",
+        "$value": "#657bd229"
+      },
+      "625-a16": {
+        "$type": "color",
+        "$value": "#354fb629"
+      },
+      "475-a22": {
+        "$type": "color",
+        "$value": "#657bd238"
+      },
+      "625-a14": {
+        "$type": "color",
+        "$value": "#354fb624"
+      },
+      "475-a18": {
+        "$type": "color",
+        "$value": "#657bd22e"
+      },
+      "480": {
+        "$type": "color",
+        "$value": "#6177d1"
+      },
+      "450-a33": {
+        "$type": "color",
+        "$value": "#3b82f655"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.blue.150}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--ln",
+            "modes": {
+              "dark": "{color.neutral.800}"
+            }
+          }
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{color.neutral.225}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--ln2",
+            "modes": {
+              "dark": "{color.neutral.725}"
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.neutral.900}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--tx",
+            "modes": {
+              "dark": "{color.neutral.80}"
+            }
+          }
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.neutral.625}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--mu",
+            "modes": {
+              "dark": "{color.neutral.325}"
+            }
+          }
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": "{color.neutral.425}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--mu2",
+            "modes": {
+              "dark": "{color.neutral.550}"
+            }
+          }
+        }
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.blue.625}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--acx",
+            "modes": {
+              "dark": "{color.blue.375}"
+            }
+          }
+        }
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{color.neutral.30}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--onac",
+            "modes": {
+              "dark": "{color.neutral.975}"
+            }
+          }
+        }
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "{color.neutral.960}",
+        "$extensions": {
+          "theme-builder": {
+            "source": ".btn.dn.solid / .rb .badge literal #111"
+          }
+        }
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.blue.625}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--ac",
+            "modes": {
+              "dark": "{color.blue.475}"
+            }
+          }
+        }
+      },
+      "tint": {
+        "$type": "color",
+        "$value": "{color.blue.625-a12}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--acf",
+            "modes": {
+              "dark": "{color.blue.475-a16}"
+            }
+          }
+        }
+      }
+    },
+    "green": {
+      "500": {
+        "$type": "color",
+        "$value": "#27864f"
+      },
+      "250": {
+        "$type": "color",
+        "$value": "#61d190"
+      },
+      "500-a14": {
+        "$type": "color",
+        "$value": "#27864f24"
+      },
+      "250-a16": {
+        "$type": "color",
+        "$value": "#61d19029"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#1d6b3e"
+      },
+      "150": {
+        "$type": "color",
+        "$value": "#9fe6bb"
+      },
+      "400-a14": {
+        "$type": "color",
+        "$value": "#30a66724"
+      },
+      "225-a18": {
+        "$type": "color",
+        "$value": "#61d1952e"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#30a667"
+      },
+      "225": {
+        "$type": "color",
+        "$value": "#61d195"
+      }
+    },
+    "status": {
+      "success": {
+        "$type": "color",
+        "$value": "{color.green.500}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--ok",
+            "modes": {
+              "dark": "{color.green.250}"
+            }
+          }
+        }
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.orange.500}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--wa",
+            "modes": {
+              "dark": "{color.orange.250}"
+            }
+          }
+        }
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.red.550}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--er",
+            "modes": {
+              "dark": "{color.red.450}"
+            }
+          }
+        }
+      }
+    },
+    "orange": {
+      "500": {
+        "$type": "color",
+        "$value": "#a5680d"
+      },
+      "250": {
+        "$type": "color",
+        "$value": "#f0aa42"
+      },
+      "500-a14": {
+        "$type": "color",
+        "$value": "#a5680d24"
+      },
+      "250-a18": {
+        "$type": "color",
+        "$value": "#f0aa422e"
+      },
+      "505": {
+        "$type": "color",
+        "$value": "#b65b35"
+      },
+      "375": {
+        "$type": "color",
+        "$value": "#d18361"
+      }
+    },
+    "red": {
+      "550": {
+        "$type": "color",
+        "$value": "#cd291d"
+      },
+      "450": {
+        "$type": "color",
+        "$value": "#e6574c"
+      },
+      "550-a12": {
+        "$type": "color",
+        "$value": "#cd291d1f"
+      },
+      "450-a15": {
+        "$type": "color",
+        "$value": "#e6574c26"
+      },
+      "650": {
+        "$type": "color",
+        "$value": "#9c2a22"
+      },
+      "250": {
+        "$type": "color",
+        "$value": "#f4a49d"
+      },
+      "550-a15": {
+        "$type": "color",
+        "$value": "#cd291d26"
+      },
+      "450-a20": {
+        "$type": "color",
+        "$value": "#e6574c33"
+      }
+    },
+    "diff": {
+      "added-bg": {
+        "$type": "color",
+        "$value": "{color.green.500-a14}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--addb",
+            "modes": {
+              "dark": "{color.green.250-a16}"
+            }
+          }
+        }
+      },
+      "added-text": {
+        "$type": "color",
+        "$value": "{color.green.600}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--addt",
+            "modes": {
+              "dark": "{color.green.150}"
+            }
+          }
+        }
+      },
+      "deleted-bg": {
+        "$type": "color",
+        "$value": "{color.red.550-a12}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--delb",
+            "modes": {
+              "dark": "{color.red.450-a15}"
+            }
+          }
+        }
+      },
+      "deleted-text": {
+        "$type": "color",
+        "$value": "{color.red.650}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--delt",
+            "modes": {
+              "dark": "{color.red.250}"
+            }
+          }
+        }
+      }
+    },
+    "merge": {
+      "ours": {
+        "$type": "color",
+        "$value": "{color.blue.625-a14}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--mo",
+            "modes": {
+              "dark": "{color.blue.475-a18}"
+            }
+          }
+        }
+      },
+      "theirs": {
+        "$type": "color",
+        "$value": "{color.green.400-a14}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--mt",
+            "modes": {
+              "dark": "{color.green.225-a18}"
+            }
+          }
+        }
+      },
+      "conflict": {
+        "$type": "color",
+        "$value": "{color.red.550-a15}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--mx",
+            "modes": {
+              "dark": "{color.red.450-a20}"
+            }
+          }
+        }
+      },
+      "both": {
+        "$type": "color",
+        "$value": "{color.orange.500-a14}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--mb",
+            "modes": {
+              "dark": "{color.orange.250-a18}"
+            }
+          }
+        }
+      }
+    },
+    "graph": {
+      "lane-0": {
+        "$type": "color",
+        "$value": "{color.blue.625}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g0",
+            "modes": {
+              "dark": "{color.blue.480}"
+            }
+          }
+        }
+      },
+      "lane-1": {
+        "$type": "color",
+        "$value": "{color.orange.500}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g1",
+            "modes": {
+              "dark": "{color.orange.250}"
+            }
+          }
+        }
+      },
+      "lane-2": {
+        "$type": "color",
+        "$value": "{color.green.400}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g2",
+            "modes": {
+              "dark": "{color.green.225}"
+            }
+          }
+        }
+      },
+      "lane-3": {
+        "$type": "color",
+        "$value": "{color.violet.575}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g3",
+            "modes": {
+              "dark": "{color.violet.450}"
+            }
+          }
+        }
+      },
+      "lane-4": {
+        "$type": "color",
+        "$value": "{color.red.550}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g4",
+            "modes": {
+              "dark": "{color.red.450}"
+            }
+          }
+        }
+      },
+      "lane-5": {
+        "$type": "color",
+        "$value": "{color.yellow.400}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g5",
+            "modes": {
+              "dark": "{color.yellow.200}"
+            }
+          }
+        }
+      },
+      "lane-6": {
+        "$type": "color",
+        "$value": "{color.orange.505}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g6",
+            "modes": {
+              "dark": "{color.orange.375}"
+            }
+          }
+        }
+      },
+      "lane-7": {
+        "$type": "color",
+        "$value": "{color.neutral.425}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "--g7",
+            "modes": {
+              "dark": "{color.neutral.325}"
+            }
+          }
+        }
+      }
+    },
+    "violet": {
+      "575": {
+        "$type": "color",
+        "$value": "#9c35b6"
+      },
+      "450": {
+        "$type": "color",
+        "$value": "#bb61d1"
+      }
+    },
+    "yellow": {
+      "400": {
+        "$type": "color",
+        "$value": "#7c9e2e"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#afd161"
+      }
+    },
+    "terminal": {
+      "fg": {
+        "$type": "color",
+        "$value": "{color.neutral.125}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "console.js:107"
+          }
+        }
+      },
+      "selection": {
+        "$type": "color",
+        "$value": "{color.blue.450-a33}",
+        "$extensions": {
+          "theme-builder": {
+            "source": "console.js:107"
+          }
+        }
+      }
+    }
+  },
+  "control": {
+    "height": {
+      "md": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "buttons, inputs",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "compact": "24px",
+              "spacious": "32px"
+            },
+            "proposed": true
+          }
+        }
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "22px",
+        "$description": ".btn.xs",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "compact": "20px",
+              "spacious": "26px"
+            },
+            "proposed": true
+          }
+        }
+      }
+    }
+  },
+  "size": {
+    "row": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "list rows, graph rows, group headers",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "22px",
+            "spacious": "28px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "pane-header": {
+      "$type": "dimension",
+      "$value": "30px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "26px",
+            "spacious": "34px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "tabs": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "28px",
+            "spacious": "36px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "toolbar": {
+      "$type": "dimension",
+      "$value": "34px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "30px",
+            "spacious": "38px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "appbar": {
+      "$type": "dimension",
+      "$value": "40px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "36px",
+            "spacious": "44px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "statusbar": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "22px",
+            "spacious": "26px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "rail": {
+      "$type": "dimension",
+      "$value": "40px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "36px",
+            "spacious": "44px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "code-line": {
+      "$type": "dimension",
+      "$value": "18px",
+      "$description": "--lh",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "16px",
+            "spacious": "20px"
+          },
+          "proposed": true
+        }
+      }
+    }
+  },
+  "space": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "2px",
+            "spacious": "6px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "4px",
+            "spacious": "8px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "6px",
+            "spacious": "10px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "10px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "8px",
+            "spacious": "14px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "8px",
+            "spacious": "16px"
+          },
+          "proposed": true
+        }
+      }
+    },
+    "page": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$extensions": {
+        "theme-builder": {
+          "modes": {
+            "compact": "14px",
+            "spacious": "28px"
+          },
+          "proposed": true
+        }
+      }
+    }
+  },
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "0px"
+    }
+  },
+  "font": {
+    "size": {
+      "body": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "11px"
+      },
+      "code": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "title": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "kpi": {
+        "$type": "dimension",
+        "$value": "22px"
+      }
+    },
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": [
+          "Segoe UI",
+          "IBM Plex Sans",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "Cascadia Mono",
+          "Cascadia Code",
+          "Consolas",
+          "IBM Plex Mono",
+          "monospace"
+        ]
+      }
+    }
+  },
+  "shadow": {
+    "modal": {
+      "$type": "shadow",
+      "$value": "0 16px 48px rgba(0, 0, 0, .45)"
+    },
+    "menu": {
+      "$type": "shadow",
+      "$value": "0 10px 30px rgba(0, 0, 0, .4)"
+    },
+    "toast": {
+      "$type": "shadow",
+      "$value": "0 8px 24px rgba(0, 0, 0, .35)"
+    }
+  },
+  "button": {
+    "primary": {
+      "bg": {
+        "$value": "{color.action.primary}",
+        "$type": "color"
+      },
+      "text": {
+        "$value": "{color.text.on-action}",
+        "$type": "color"
+      }
+    }
+  },
+  "tab": {
+    "active": {
+      "indicator": {
+        "$value": "{color.action.primary}",
+        "$type": "color"
+      }
+    }
+  },
+  "card": {
+    "border": {
+      "$value": "{color.border.default}",
+      "$type": "color"
+    }
+  },
+  "console": {
+    "bg": {
+      "$value": "{color.bg.terminal}",
+      "$type": "color"
+    }
+  }
+}

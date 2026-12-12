@@ -1,0 +1,67 @@
+{
+  "$description": "Crisp, refined: input outlines reach 3:1, strong border passes on selected rows, near-duplicate colours merged into existing roles.",
+  "color": {
+    "crisp": {
+      "slate": {
+        "560": {
+          "$type": "color",
+          "$value": "#6b7488"
+        }
+      }
+    },
+    "border": {
+      "strong": {
+        "$type": "color",
+        "$value": "{color.crisp.slate.560}",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "{color.crisp.neutral.525}"
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "on-danger": {
+        "$type": "color",
+        "$value": "{color.text.on-action}"
+      }
+    },
+    "bg": {
+      "terminal": {
+        "$type": "color",
+        "$value": "{color.bg.control}",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "{color.bg.canvas}"
+            }
+          }
+        }
+      }
+    },
+    "terminal": {
+      "fg": {
+        "$type": "color",
+        "$value": "{color.text.primary}"
+      }
+    },
+    "graph": {
+      "lane-1": {
+        "$type": "color",
+        "$value": "{color.status.warning}"
+      },
+      "lane-4": {
+        "$type": "color",
+        "$value": "{color.status.danger}"
+      }
+    }
+  },
+  "control": {
+    "border": {
+      "$type": "color",
+      "$value": "var(--color-border-strong)"
+    }
+  }
+}

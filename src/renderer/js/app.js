@@ -7,6 +7,9 @@
   function applyTheme(t) {
     document.documentElement.classList.toggle('light', t === 'light');
     store.set('theme', t);
+    App.bus.emit('theme:changed', t);
+    // Windows draws the min / max / close buttons over the app bar: give them the bar's colours.
+    if (window.agm && window.agm.setTitleBar) window.agm.setTitleBar({ color: App.cssVar('--p1'), symbolColor: App.cssVar('--tx') });
   }
   App.themeButton = () => h('button', {
     class: 'btn gh sq', title: 'Switch light / dark',

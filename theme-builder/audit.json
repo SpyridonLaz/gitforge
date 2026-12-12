@@ -1,0 +1,1391 @@
+{
+  "files_scanned": 25,
+  "colors": [
+    {
+      "value": "#354fb6",
+      "count": 3,
+      "locations": [
+        "renderer/styles.css:20",
+        "renderer/styles.css:20",
+        "renderer/styles.css:25"
+      ],
+      "cluster": 0
+    },
+    {
+      "value": "#9fa5b7",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:5",
+        "renderer/styles.css:11"
+      ],
+      "cluster": 1
+    },
+    {
+      "value": "#f0aa42",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:7",
+        "renderer/styles.css:11"
+      ],
+      "cluster": 2
+    },
+    {
+      "value": "#e6574c",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:7",
+        "renderer/styles.css:11"
+      ],
+      "cluster": 3
+    },
+    {
+      "value": "#0d0e12",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:10",
+        "renderer/styles.css:24"
+      ],
+      "cluster": 4
+    },
+    {
+      "value": "#858ca3",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:19",
+        "renderer/styles.css:25"
+      ],
+      "cluster": 5
+    },
+    {
+      "value": "#a5680d",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:21",
+        "renderer/styles.css:25"
+      ],
+      "cluster": 6
+    },
+    {
+      "value": "#cd291d",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:21",
+        "renderer/styles.css:25"
+      ],
+      "cluster": 7
+    },
+    {
+      "value": "#111111",
+      "count": 2,
+      "locations": [
+        "renderer/styles.css:61",
+        "renderer/styles.css:124"
+      ],
+      "cluster": 4
+    },
+    {
+      "value": "#d7dce2",
+      "count": 2,
+      "locations": [
+        "renderer/js/console.js:107",
+        "renderer/js/console.js:107"
+      ],
+      "cluster": 8
+    },
+    {
+      "value": "#111317",
+      "count": 1,
+      "locations": [
+        "main.js:36"
+      ],
+      "cluster": 4
+    },
+    {
+      "value": "#0f1015",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:4"
+      ],
+      "cluster": 4
+    },
+    {
+      "value": "#15171e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:4"
+      ],
+      "cluster": 9
+    },
+    {
+      "value": "#1b1e27",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:4"
+      ],
+      "cluster": 10
+    },
+    {
+      "value": "#242733",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:4"
+      ],
+      "cluster": 11
+    },
+    {
+      "value": "#2c313f",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:4"
+      ],
+      "cluster": 12
+    },
+    {
+      "value": "#3b4154",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:4"
+      ],
+      "cluster": 13
+    },
+    {
+      "value": "#e5e6eb",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:5"
+      ],
+      "cluster": 14
+    },
+    {
+      "value": "#656d86",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:5"
+      ],
+      "cluster": 15
+    },
+    {
+      "value": "#657bd2",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:6"
+      ],
+      "cluster": 16
+    },
+    {
+      "value": "#8294dc",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:6"
+      ],
+      "cluster": 17
+    },
+    {
+      "value": "#657bd229",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:6"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#657bd238",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:6"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#0c0c0c",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:6"
+      ],
+      "cluster": 4
+    },
+    {
+      "value": "#61d190",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:7"
+      ],
+      "cluster": 18
+    },
+    {
+      "value": "#61d19029",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:8"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#9fe6bb",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:8"
+      ],
+      "cluster": 19
+    },
+    {
+      "value": "#e6574c26",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:8"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#f4a49d",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:8"
+      ],
+      "cluster": 20
+    },
+    {
+      "value": "#657bd22e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:9"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#61d1952e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:9"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#e6574c33",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:9"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#f0aa422e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:9"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#6177d1",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:11"
+      ],
+      "cluster": 16
+    },
+    {
+      "value": "#61d195",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:11"
+      ],
+      "cluster": 18
+    },
+    {
+      "value": "#bb61d1",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:11"
+      ],
+      "cluster": 21
+    },
+    {
+      "value": "#afd161",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:11"
+      ],
+      "cluster": 22
+    },
+    {
+      "value": "#d18361",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:11"
+      ],
+      "cluster": 23
+    },
+    {
+      "value": "#edeef2",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:18"
+      ],
+      "cluster": 14
+    },
+    {
+      "value": "#fdfefe",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:18"
+      ],
+      "cluster": 24
+    },
+    {
+      "value": "#f4f5f8",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:18"
+      ],
+      "cluster": 25
+    },
+    {
+      "value": "#e4e6ec",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:18"
+      ],
+      "cluster": 14
+    },
+    {
+      "value": "#d2d5e0",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:18"
+      ],
+      "cluster": 26
+    },
+    {
+      "value": "#babfcf",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:18"
+      ],
+      "cluster": 27
+    },
+    {
+      "value": "#1a1c23",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:19"
+      ],
+      "cluster": 9
+    },
+    {
+      "value": "#535a6e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:19"
+      ],
+      "cluster": 28
+    },
+    {
+      "value": "#354fb61f",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:20"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#354fb629",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:20"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#ffffff",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:20"
+      ],
+      "cluster": 24
+    },
+    {
+      "value": "#27864f",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:21"
+      ],
+      "cluster": 29
+    },
+    {
+      "value": "#27864f24",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:22"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#1d6b3e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:22"
+      ],
+      "cluster": 30
+    },
+    {
+      "value": "#cd291d1f",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:22"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#9c2a22",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:22"
+      ],
+      "cluster": 31
+    },
+    {
+      "value": "#354fb624",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:23"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#30a66724",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:23"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#cd291d26",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:23"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#a5680d24",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:23"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#30a667",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:25"
+      ],
+      "cluster": 32
+    },
+    {
+      "value": "#9c35b6",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:25"
+      ],
+      "cluster": 33
+    },
+    {
+      "value": "#7c9e2e",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:25"
+      ],
+      "cluster": 34
+    },
+    {
+      "value": "#b65b35",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:25"
+      ],
+      "cluster": 35
+    },
+    {
+      "value": "#05070a8c",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:239"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#00000073",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:240"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#00000066",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:248"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#00000059",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:255"
+      ],
+      "cluster": null
+    },
+    {
+      "value": "#0b0c0f",
+      "count": 1,
+      "locations": [
+        "renderer/js/console.js:107"
+      ],
+      "cluster": 4
+    },
+    {
+      "value": "#3b82f655",
+      "count": 1,
+      "locations": [
+        "renderer/js/console.js:107"
+      ],
+      "cluster": null
+    }
+  ],
+  "color_clusters": [
+    {
+      "id": 4,
+      "members": [
+        "#0d0e12",
+        "#111111",
+        "#111317",
+        "#0f1015",
+        "#0c0c0c",
+        "#0b0c0f"
+      ],
+      "total": 8
+    },
+    {
+      "id": 9,
+      "members": [
+        "#15171e",
+        "#1a1c23"
+      ],
+      "total": 2
+    },
+    {
+      "id": 14,
+      "members": [
+        "#e5e6eb",
+        "#edeef2",
+        "#e4e6ec"
+      ],
+      "total": 3
+    },
+    {
+      "id": 16,
+      "members": [
+        "#657bd2",
+        "#6177d1"
+      ],
+      "total": 2
+    },
+    {
+      "id": 18,
+      "members": [
+        "#61d190",
+        "#61d195"
+      ],
+      "total": 2
+    },
+    {
+      "id": 24,
+      "members": [
+        "#fdfefe",
+        "#ffffff"
+      ],
+      "total": 2
+    }
+  ],
+  "distinct_colors": 68,
+  "lengths": {
+    "other": [
+      {
+        "value": "1px",
+        "count": 37,
+        "locations": [
+          "renderer/styles.css:70",
+          "renderer/styles.css:90",
+          "renderer/styles.css:94",
+          "renderer/styles.css:101",
+          "renderer/styles.css:104",
+          "renderer/styles.css:104",
+          "renderer/styles.css:104",
+          "renderer/styles.css:104"
+        ]
+      },
+      {
+        "value": "24px",
+        "count": 8,
+        "locations": [
+          "renderer/styles.css:94",
+          "renderer/styles.css:108",
+          "renderer/styles.css:115",
+          "renderer/styles.css:174",
+          "renderer/styles.css:177",
+          "renderer/js/log.js:15",
+          "renderer/js/log.js:23",
+          "renderer/js/tree.js:31"
+        ]
+      },
+      {
+        "value": "10px",
+        "count": 5,
+        "locations": [
+          "renderer/styles.css:34",
+          "renderer/styles.css:34",
+          "renderer/styles.css:208",
+          "renderer/styles.css:208",
+          "renderer/js/settings.js:11"
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 5,
+        "locations": [
+          "renderer/styles.css:52",
+          "renderer/styles.css:52",
+          "renderer/styles.css:113",
+          "renderer/styles.css:254",
+          "renderer/js/core.js:237"
+        ]
+      },
+      {
+        "value": "28px",
+        "count": 5,
+        "locations": [
+          "renderer/styles.css:55",
+          "renderer/styles.css:64",
+          "renderer/styles.css:72",
+          "renderer/styles.css:143",
+          "renderer/styles.css:249"
+        ]
+      },
+      {
+        "value": "22px",
+        "count": 4,
+        "locations": [
+          "renderer/styles.css:65",
+          "renderer/styles.css:66",
+          "renderer/styles.css:200",
+          "renderer/js/console.js:31"
+        ]
+      },
+      {
+        "value": "18px",
+        "count": 4,
+        "locations": [
+          "renderer/styles.css:80",
+          "renderer/styles.css:91",
+          "renderer/styles.css:91",
+          "renderer/styles.css:200"
+        ]
+      },
+      {
+        "value": "40px",
+        "count": 4,
+        "locations": [
+          "renderer/styles.css:90",
+          "renderer/styles.css:120",
+          "renderer/styles.css:240",
+          "renderer/styles.css:242"
+        ]
+      },
+      {
+        "value": "20px",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:70",
+          "renderer/js/changes.js:113",
+          "renderer/js/changes.js:113"
+        ]
+      },
+      {
+        "value": "12px",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:117",
+          "renderer/styles.css:124",
+          "renderer/styles.css:124"
+        ]
+      },
+      {
+        "value": "32px",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:121",
+          "renderer/styles.css:121",
+          "renderer/styles.css:136"
+        ]
+      },
+      {
+        "value": "260px",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:138",
+          "renderer/js/console.js:46",
+          "renderer/js/log.js:23"
+        ]
+      },
+      {
+        "value": "16px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:51",
+          "renderer/styles.css:51"
+        ]
+      },
+      {
+        "value": "4px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:131",
+          "renderer/styles.css:132"
+        ]
+      },
+      {
+        "value": "34px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:144",
+          "renderer/styles.css:254"
+        ]
+      },
+      {
+        "value": "220px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:148",
+          "renderer/styles.css:248"
+        ]
+      },
+      {
+        "value": "46px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:153",
+          "renderer/styles.css:154"
+        ]
+      },
+      {
+        "value": "26px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:159",
+          "renderer/styles.css:172"
+        ]
+      },
+      {
+        "value": "210px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:164",
+          "renderer/styles.css:169"
+        ]
+      },
+      {
+        "value": "30px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:101"
+        ]
+      },
+      {
+        "value": "300px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:125"
+        ]
+      },
+      {
+        "value": "64px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:148"
+        ]
+      },
+      {
+        "value": "17px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:181"
+        ]
+      },
+      {
+        "value": "320px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:187"
+        ]
+      },
+      {
+        "value": "38px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:193"
+        ]
+      },
+      {
+        "value": "52px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:198"
+        ]
+      },
+      {
+        "value": "44px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:209"
+        ]
+      },
+      {
+        "value": "120px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:231"
+        ]
+      },
+      {
+        "value": "520px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:240"
+        ]
+      },
+      {
+        "value": "140px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:240"
+        ]
+      },
+      {
+        "value": "900px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:241"
+        ]
+      },
+      {
+        "value": "180px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:246"
+        ]
+      },
+      {
+        "value": "460px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:254"
+        ]
+      },
+      {
+        "value": "3px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:255"
+        ]
+      },
+      {
+        "value": "48px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:258"
+        ]
+      },
+      {
+        "value": "11px",
+        "count": 1,
+        "locations": [
+          "renderer/js/console.js:31"
+        ]
+      },
+      {
+        "value": "240px",
+        "count": 1,
+        "locations": [
+          "renderer/js/home.js:39"
+        ]
+      },
+      {
+        "value": "2px",
+        "count": 1,
+        "locations": [
+          "renderer/js/merge.js:160"
+        ]
+      },
+      {
+        "value": "420px",
+        "count": 1,
+        "locations": [
+          "renderer/js/settings.js:11"
+        ]
+      }
+    ],
+    "spacing": [
+      {
+        "value": "6px",
+        "count": 14,
+        "locations": [
+          "renderer/styles.css:41",
+          "renderer/styles.css:55",
+          "renderer/styles.css:77",
+          "renderer/styles.css:90",
+          "renderer/styles.css:101",
+          "renderer/styles.css:108",
+          "renderer/styles.css:115",
+          "renderer/styles.css:138"
+        ]
+      },
+      {
+        "value": "8px",
+        "count": 12,
+        "locations": [
+          "renderer/styles.css:188",
+          "renderer/styles.css:209",
+          "renderer/styles.css:212",
+          "renderer/styles.css:222",
+          "renderer/styles.css:234",
+          "renderer/styles.css:242",
+          "renderer/styles.css:244",
+          "renderer/styles.css:247"
+        ]
+      },
+      {
+        "value": "4px",
+        "count": 9,
+        "locations": [
+          "renderer/styles.css:80",
+          "renderer/styles.css:93",
+          "renderer/styles.css:95",
+          "renderer/styles.css:111",
+          "renderer/styles.css:160",
+          "renderer/styles.css:179",
+          "renderer/styles.css:188",
+          "renderer/styles.css:234"
+        ]
+      },
+      {
+        "value": "2px",
+        "count": 4,
+        "locations": [
+          "renderer/styles.css:102",
+          "renderer/styles.css:116",
+          "renderer/styles.css:120",
+          "renderer/styles.css:218"
+        ]
+      },
+      {
+        "value": ".04em",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:76",
+          "renderer/styles.css:101",
+          "renderer/styles.css:172"
+        ]
+      },
+      {
+        "value": "12px",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:217",
+          "renderer/styles.css:221",
+          "renderer/js/changes.js:45"
+        ]
+      },
+      {
+        "value": "10px",
+        "count": 3,
+        "locations": [
+          "renderer/styles.css:243",
+          "renderer/styles.css:247",
+          "renderer/js/merge.js:37"
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:94",
+          "renderer/styles.css:216"
+        ]
+      },
+      {
+        "value": "5px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:92"
+        ]
+      },
+      {
+        "value": "3px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:181"
+        ]
+      },
+      {
+        "value": "40px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:236"
+        ]
+      },
+      {
+        "value": "24px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:236"
+        ]
+      }
+    ],
+    "font-size": [
+      {
+        "value": "11px",
+        "count": 11,
+        "locations": [
+          "renderer/styles.css:44",
+          "renderer/styles.css:65",
+          "renderer/styles.css:76",
+          "renderer/styles.css:80",
+          "renderer/styles.css:94",
+          "renderer/styles.css:101",
+          "renderer/styles.css:113",
+          "renderer/styles.css:115"
+        ]
+      },
+      {
+        "value": "12px",
+        "count": 9,
+        "locations": [
+          "renderer/styles.css:74",
+          "renderer/styles.css:151",
+          "renderer/styles.css:188",
+          "renderer/styles.css:190",
+          "renderer/styles.css:196",
+          "renderer/styles.css:228",
+          "renderer/styles.css:246",
+          "renderer/styles.css:255"
+        ]
+      },
+      {
+        "value": "10px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:86",
+          "renderer/styles.css:200"
+        ]
+      },
+      {
+        "value": "9px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:124"
+        ]
+      },
+      {
+        "value": "10.5px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:181"
+        ]
+      },
+      {
+        "value": "22px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:220"
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:226"
+        ]
+      },
+      {
+        "value": "18px",
+        "count": 1,
+        "locations": [
+          "renderer/js/home.js:43"
+        ]
+      }
+    ],
+    "padding": [
+      {
+        "value": "8px",
+        "count": 21,
+        "locations": [
+          "renderer/styles.css:72",
+          "renderer/styles.css:74",
+          "renderer/styles.css:90",
+          "renderer/styles.css:108",
+          "renderer/styles.css:115",
+          "renderer/styles.css:144",
+          "renderer/styles.css:147",
+          "renderer/styles.css:153"
+        ]
+      },
+      {
+        "value": "10px",
+        "count": 14,
+        "locations": [
+          "renderer/styles.css:55",
+          "renderer/styles.css:94",
+          "renderer/styles.css:101",
+          "renderer/styles.css:138",
+          "renderer/styles.css:188",
+          "renderer/styles.css:190",
+          "renderer/styles.css:190",
+          "renderer/styles.css:209"
+        ]
+      },
+      {
+        "value": "6px",
+        "count": 12,
+        "locations": [
+          "renderer/styles.css:74",
+          "renderer/styles.css:80",
+          "renderer/styles.css:101",
+          "renderer/styles.css:120",
+          "renderer/styles.css:164",
+          "renderer/styles.css:212",
+          "renderer/styles.css:246",
+          "renderer/styles.css:258"
+        ]
+      },
+      {
+        "value": "12px",
+        "count": 5,
+        "locations": [
+          "renderer/styles.css:218",
+          "renderer/styles.css:222",
+          "renderer/styles.css:249",
+          "renderer/styles.css:255",
+          "renderer/styles.css:258"
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 5,
+        "locations": [
+          "renderer/styles.css:242",
+          "renderer/styles.css:243",
+          "renderer/styles.css:244",
+          "renderer/js/log.js:86",
+          "renderer/js/log.js:251"
+        ]
+      },
+      {
+        "value": "4px",
+        "count": 4,
+        "locations": [
+          "renderer/styles.css:75",
+          "renderer/styles.css:86",
+          "renderer/styles.css:248",
+          "renderer/js/log.js:251"
+        ]
+      },
+      {
+        "value": "20px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:105",
+          "renderer/styles.css:216"
+        ]
+      },
+      {
+        "value": "7px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:65"
+        ]
+      },
+      {
+        "value": "2px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:124"
+        ]
+      },
+      {
+        "value": "5px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:181"
+        ]
+      },
+      {
+        "value": "16px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:216"
+        ]
+      },
+      {
+        "value": "90px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:239"
+        ]
+      },
+      {
+        "value": "22px",
+        "count": 1,
+        "locations": [
+          "renderer/js/changes.js:130"
+        ]
+      },
+      {
+        "value": "11px",
+        "count": 1,
+        "locations": [
+          "renderer/js/settings.js:179"
+        ]
+      },
+      {
+        "value": "1px",
+        "count": 1,
+        "locations": [
+          "renderer/js/settings.js:182"
+        ]
+      },
+      {
+        "value": "42px",
+        "count": 1,
+        "locations": [
+          "renderer/js/shelf.js:71"
+        ]
+      }
+    ],
+    "margin": [
+      {
+        "value": "4px",
+        "count": 4,
+        "locations": [
+          "renderer/styles.css:70",
+          "renderer/styles.css:253",
+          "renderer/js/console.js:36",
+          "renderer/js/console.js:37"
+        ]
+      },
+      {
+        "value": "-2px",
+        "count": 2,
+        "locations": [
+          "renderer/styles.css:131",
+          "renderer/styles.css:131"
+        ]
+      },
+      {
+        "value": "6px",
+        "count": 2,
+        "locations": [
+          "renderer/js/console.js:37",
+          "renderer/js/settings.js:185"
+        ]
+      },
+      {
+        "value": "-1px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:69"
+        ]
+      },
+      {
+        "value": "10px",
+        "count": 1,
+        "locations": [
+          "renderer/js/merge.js:98"
+        ]
+      }
+    ],
+    "line-height": [
+      {
+        "value": "18px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:74"
+        ]
+      },
+      {
+        "value": "12px",
+        "count": 1,
+        "locations": [
+          "renderer/styles.css:124"
+        ]
+      }
+    ]
+  },
+  "fonts": [
+    {
+      "value": "Cascadia Mono",
+      "count": 1,
+      "locations": [
+        "renderer/js/console.js:105"
+      ]
+    }
+  ],
+  "shadows": [
+    {
+      "value": "inset 0 2px 0 var(--ac)",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:140"
+      ]
+    },
+    {
+      "value": "inset 3px 0 0 var(--ok)",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:205"
+      ]
+    },
+    {
+      "value": "0 16px 48px rgba(0, 0, 0, .45)",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:240"
+      ]
+    },
+    {
+      "value": "inset 0 3px 0 var(--er)",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:245"
+      ]
+    },
+    {
+      "value": "0 10px 30px rgba(0, 0, 0, .4)",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:248"
+      ]
+    },
+    {
+      "value": "0 8px 24px rgba(0, 0, 0, .35)",
+      "count": 1,
+      "locations": [
+        "renderer/styles.css:255"
+      ]
+    }
+  ]
+}

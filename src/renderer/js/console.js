@@ -3,7 +3,13 @@
 // Pinned  -> stays open across screens and when you click elsewhere.
 // Unpinned -> hides when you click outside it or switch screens.
 (function (App) {
-  const { h, icon, api, store, toast, debounce } = App;
+  const { h, icon, api, store, toast, debounce, cssVar } = App;
+  // xterm colours come from the theme variables, so the console follows light / dark.
+  const termTheme = () => {
+    const fg = cssVar('--tfg', '#dddfe4');
+    return { background: cssVar('--term', '#0d0e12'), foreground: fg, cursor: fg, cursorAccent: cssVar('--term', '#0d0e12'), selectionBackground: cssVar('--tsel', '#657bd255') };
+  };
+  App.bus.on('theme:changed', () => { const theme = termTheme(); S.terms.forEach((t) => { t.term.options.theme = theme; }); });
   const panel = () => document.getElementById('console');
   const split = () => document.getElementById('console-split');
 
@@ -104,7 +110,9 @@
     const term = new window.Terminal({
       fontFamily: 'Cascadia Mono, Cascadia Code, Consolas, monospace', fontSize: 13, lineHeight: 1.15,
       cursorBlink: true, scrollback: 10000, allowProposedApi: false,
-      theme: { background: '#0d0e12', foreground: '#dddfe4', cursor: '#dddfe4', selectionBackground: '#657bd255' },
+      // xterm's default ANSI colours are made for dark backgrounds; keep coloured output readable on the light console too
+      minimumContrastRatio: 4.5,
+      theme: termTheme(),
     });
     const fit = new window.FitAddon.FitAddon();
     term.loadAddon(fit);

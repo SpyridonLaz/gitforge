@@ -2,7 +2,7 @@
 // Log tab: branch tree | commit graph | commit details.
 (function (App) {
   const { h, icon, svg, api, run, toast, form, modal, confirmDestructive, contextMenu, store } = App;
-  const LANE = 14, ROW = 24;
+  const LANE = 14;
 
   function create(ctx) {
     const repo = ctx.repo;
@@ -173,7 +173,7 @@
 
     // ---- graph rows ----
     function laneColor(i) { return `var(--g${i % 8})`; }
-    function graphCell(row, width) {
+    function graphCell(row, width, ROW) {
       const w = Math.max(1, Math.min(width, 16)) * LANE + 6;
       const s = svg('svg', { width: w, height: ROW });
       const x = (c) => c * LANE + LANE / 2 + 2;
@@ -206,6 +206,7 @@
       if (!data) return;
       const width = Math.max(1, Math.min(data.width, 16));
       const gw = width * LANE + 6;
+      const rowH = parseFloat(App.cssVar('--size-row', '24')) || 24; // graph cells match the theme's row height
       el.style.setProperty('--gcols', `${gw}px minmax(160px, 1fr) minmax(70px, 120px) 118px 66px`);
       const frag = document.createDocumentFragment();
       let shown = 0;
@@ -216,7 +217,7 @@
         frag.appendChild(h('div', {
           class: `grow2 ${c.hash === selHash ? 'sel' : ''}`, dataset: { hash: c.hash },
           on: { click: () => select(c.hash), contextmenu: (e) => commitMenu(e, c) },
-        }, h('div', { class: 'gcell' }, query ? null : graphCell(row, width)),
+        }, h('div', { class: 'gcell' }, query ? null : graphCell(row, width, rowH)),
         h('div', { class: 'msg' }, refChips(c), h('span', { class: 's', title: c.subject, text: c.subject })),
         h('div', { class: 'mu', text: c.author }), h('div', { class: 'mu', text: c.date }), h('div', { class: 'mono mu sm', text: c.shortHash })));
       });

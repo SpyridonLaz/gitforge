@@ -1,0 +1,444 @@
+{
+  "$description": "Shape, type, depth and layout tokens; defaults equal the shipped app.",
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "chip": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "overlay": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "tab": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "pane": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "logo": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "label": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      }
+    },
+    "size": {
+      "micro": {
+        "$type": "dimension",
+        "$value": "9px",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "2xs": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "meta": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "label": {
+        "$type": "dimension",
+        "$value": "11px",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "button": {
+        "$type": "dimension",
+        "$value": "13px",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      }
+    },
+    "weight": {
+      "strong": {
+        "$type": "fontWeight",
+        "$value": "600",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "heavy": {
+        "$type": "fontWeight",
+        "$value": "700",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "display": {
+        "$type": "fontWeight",
+        "$value": "600",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      },
+      "button": {
+        "$type": "fontWeight",
+        "$value": "400",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      }
+    },
+    "line-height": {
+      "body": {
+        "$type": "number",
+        "$value": "1.35",
+        "$extensions": {
+          "theme-builder": {
+            "proposed": true
+          }
+        }
+      }
+    }
+  },
+  "label": {
+    "case": {
+      "$type": "string",
+      "$value": "uppercase",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "tracking": {
+      "$type": "dimension",
+      "$value": ".04em",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "button": {
+    "case": {
+      "$type": "string",
+      "$value": "none",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "tracking": {
+      "$type": "dimension",
+      "$value": "0",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "$value": "1px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "focus": {
+    "width": {
+      "$type": "dimension",
+      "$value": "1px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": "-1px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "icon": {
+    "stroke": {
+      "$type": "number",
+      "$value": "1.6",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "cap": {
+      "$type": "string",
+      "$value": "square",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "join": {
+      "$type": "string",
+      "$value": "miter",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$type": "shadow",
+      "$value": "none",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "tab": {
+    "indicator": {
+      "$type": "shadow",
+      "$value": "inset 0 2px 0 var(--color-action-primary)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "active-bg": {
+      "$type": "color",
+      "$value": "var(--color-bg-surface)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "inset": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "divider": {
+      "$type": "dimension",
+      "$value": "1px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "row": {
+    "selected-marker": {
+      "$type": "shadow",
+      "$value": "none",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "inset": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "pane": {
+    "header-bg": {
+      "$type": "color",
+      "$value": "var(--color-bg-surface)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "group": {
+    "bg": {
+      "$type": "color",
+      "$value": "var(--color-bg-control)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": "var(--color-border-default)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "control": {
+    "border": {
+      "$type": "color",
+      "$value": "var(--color-border-default)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  },
+  "layout": {
+    "gutter": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "pane-divider": {
+      "$type": "color",
+      "$value": "var(--color-border-default)",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    },
+    "pane-shadow": {
+      "$type": "shadow",
+      "$value": "none",
+      "$extensions": {
+        "theme-builder": {
+          "proposed": true
+        }
+      }
+    }
+  }
+}

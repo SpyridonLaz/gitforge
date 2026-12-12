@@ -1,0 +1,355 @@
+{
+ "semantic": {
+  "color.bg.canvas": {
+   "light": "#edeef2",
+   "dark": "#0f1015",
+   "source": "--bg"
+  },
+  "color.bg.surface": {
+   "light": "#fdfefe",
+   "dark": "#15171e",
+   "source": "--p1"
+  },
+  "color.bg.control": {
+   "light": "#f4f5f8",
+   "dark": "#1b1e27",
+   "source": "--p2"
+  },
+  "color.bg.control-hover": {
+   "light": "#e4e6ec",
+   "dark": "#242733",
+   "source": "--p3"
+  },
+  "color.border.default": {
+   "light": "#d2d5e0",
+   "dark": "#2c313f",
+   "source": "--ln"
+  },
+  "color.border.strong": {
+   "light": "#babfcf",
+   "dark": "#3b4154",
+   "source": "--ln2"
+  },
+  "color.text.primary": {
+   "light": "#1a1c23",
+   "dark": "#e5e6eb",
+   "source": "--tx"
+  },
+  "color.text.secondary": {
+   "light": "#535a6e",
+   "dark": "#9fa5b7",
+   "source": "--mu"
+  },
+  "color.text.faint": {
+   "light": "#858ca3",
+   "dark": "#656d86",
+   "source": "--mu2"
+  },
+  "color.action.primary": {
+   "light": "#354fb6",
+   "dark": "#657bd2",
+   "source": "--ac"
+  },
+  "color.text.accent": {
+   "light": "#354fb6",
+   "dark": "#8294dc",
+   "source": "--acx"
+  },
+  "color.action.tint": {
+   "light": "#354fb61f",
+   "dark": "#657bd229",
+   "source": "--acf"
+  },
+  "color.bg.selected": {
+   "light": "#354fb629",
+   "dark": "#657bd238",
+   "source": "--sel"
+  },
+  "color.text.on-action": {
+   "light": "#ffffff",
+   "dark": "#0c0c0c",
+   "source": "--onac"
+  },
+  "color.status.success": {
+   "light": "#27864f",
+   "dark": "#61d190",
+   "source": "--ok"
+  },
+  "color.status.warning": {
+   "light": "#a5680d",
+   "dark": "#f0aa42",
+   "source": "--wa"
+  },
+  "color.status.danger": {
+   "light": "#cd291d",
+   "dark": "#e6574c",
+   "source": "--er"
+  },
+  "color.diff.added-bg": {
+   "light": "#27864f24",
+   "dark": "#61d19029",
+   "source": "--addb"
+  },
+  "color.diff.added-text": {
+   "light": "#1d6b3e",
+   "dark": "#9fe6bb",
+   "source": "--addt"
+  },
+  "color.diff.deleted-bg": {
+   "light": "#cd291d1f",
+   "dark": "#e6574c26",
+   "source": "--delb"
+  },
+  "color.diff.deleted-text": {
+   "light": "#9c2a22",
+   "dark": "#f4a49d",
+   "source": "--delt"
+  },
+  "color.merge.ours": {
+   "light": "#354fb624",
+   "dark": "#657bd22e",
+   "source": "--mo"
+  },
+  "color.merge.theirs": {
+   "light": "#30a66724",
+   "dark": "#61d1952e",
+   "source": "--mt"
+  },
+  "color.merge.conflict": {
+   "light": "#cd291d26",
+   "dark": "#e6574c33",
+   "source": "--mx"
+  },
+  "color.merge.both": {
+   "light": "#a5680d24",
+   "dark": "#f0aa422e",
+   "source": "--mb"
+  },
+  "color.bg.terminal": {
+   "light": "#0d0e12",
+   "dark": "#0d0e12",
+   "source": "--term"
+  },
+  "color.graph.lane-0": {
+   "light": "#354fb6",
+   "dark": "#6177d1",
+   "source": "--g0"
+  },
+  "color.graph.lane-1": {
+   "light": "#a5680d",
+   "dark": "#f0aa42",
+   "source": "--g1"
+  },
+  "color.graph.lane-2": {
+   "light": "#30a667",
+   "dark": "#61d195",
+   "source": "--g2"
+  },
+  "color.graph.lane-3": {
+   "light": "#9c35b6",
+   "dark": "#bb61d1",
+   "source": "--g3"
+  },
+  "color.graph.lane-4": {
+   "light": "#cd291d",
+   "dark": "#e6574c",
+   "source": "--g4"
+  },
+  "color.graph.lane-5": {
+   "light": "#7c9e2e",
+   "dark": "#afd161",
+   "source": "--g5"
+  },
+  "color.graph.lane-6": {
+   "light": "#b65b35",
+   "dark": "#d18361",
+   "source": "--g6"
+  },
+  "color.graph.lane-7": {
+   "light": "#858ca3",
+   "dark": "#9fa5b7",
+   "source": "--g7"
+  },
+  "color.text.on-danger": {
+   "light": "#111111",
+   "dark": "#111111",
+   "source": ".btn.dn.solid / .rb .badge literal #111"
+  },
+  "color.terminal.fg": {
+   "light": "#d7dce2",
+   "dark": "#d7dce2",
+   "source": "console.js:107"
+  },
+  "color.terminal.selection": {
+   "light": "#3b82f655",
+   "dark": "#3b82f655",
+   "source": "console.js:107"
+  },
+  "color.bg.overlay": {
+   "light": "#05070a8c",
+   "dark": "#05070a8c",
+   "source": ".modal-back rgba(5,7,10,.55)"
+  },
+  "control.height.md": {
+   "value": "28px",
+   "compact": "24px",
+   "spacious": "32px",
+   "proposed_modes": true,
+   "description": "buttons, inputs"
+  },
+  "control.height.sm": {
+   "value": "22px",
+   "compact": "20px",
+   "spacious": "26px",
+   "proposed_modes": true,
+   "description": ".btn.xs"
+  },
+  "size.row": {
+   "value": "24px",
+   "compact": "22px",
+   "spacious": "28px",
+   "proposed_modes": true,
+   "description": "list rows, graph rows, group headers"
+  },
+  "size.pane-header": {
+   "value": "30px",
+   "compact": "26px",
+   "spacious": "34px",
+   "proposed_modes": true
+  },
+  "size.tabs": {
+   "value": "32px",
+   "compact": "28px",
+   "spacious": "36px",
+   "proposed_modes": true
+  },
+  "size.toolbar": {
+   "value": "34px",
+   "compact": "30px",
+   "spacious": "38px",
+   "proposed_modes": true
+  },
+  "size.appbar": {
+   "value": "40px",
+   "compact": "36px",
+   "spacious": "44px",
+   "proposed_modes": true
+  },
+  "size.statusbar": {
+   "value": "24px",
+   "compact": "22px",
+   "spacious": "26px",
+   "proposed_modes": true
+  },
+  "size.rail": {
+   "value": "40px",
+   "compact": "36px",
+   "spacious": "44px",
+   "proposed_modes": true
+  },
+  "size.code-line": {
+   "value": "18px",
+   "compact": "16px",
+   "spacious": "20px",
+   "proposed_modes": true,
+   "description": "--lh"
+  },
+  "space.xs": {
+   "value": "4px",
+   "compact": "2px",
+   "spacious": "6px",
+   "proposed_modes": true
+  },
+  "space.sm": {
+   "value": "6px",
+   "compact": "4px",
+   "spacious": "8px",
+   "proposed_modes": true
+  },
+  "space.md": {
+   "value": "8px",
+   "compact": "6px",
+   "spacious": "10px",
+   "proposed_modes": true
+  },
+  "space.lg": {
+   "value": "10px",
+   "compact": "8px",
+   "spacious": "14px",
+   "proposed_modes": true
+  },
+  "space.xl": {
+   "value": "12px",
+   "compact": "8px",
+   "spacious": "16px",
+   "proposed_modes": true
+  },
+  "space.page": {
+   "value": "20px",
+   "compact": "14px",
+   "spacious": "28px",
+   "proposed_modes": true
+  },
+  "radius.control": {
+   "value": "0px"
+  },
+  "radius.surface": {
+   "value": "0px"
+  },
+  "font.size.body": {
+   "value": "13px"
+  },
+  "font.size.sm": {
+   "value": "11px"
+  },
+  "font.size.code": {
+   "value": "12px"
+  },
+  "font.size.title": {
+   "value": "14px"
+  },
+  "font.size.kpi": {
+   "value": "22px"
+  },
+  "shadow.modal": {
+   "value": "0 16px 48px rgba(0, 0, 0, .45)",
+   "type": "shadow"
+  },
+  "shadow.menu": {
+   "value": "0 10px 30px rgba(0, 0, 0, .4)",
+   "type": "shadow"
+  },
+  "shadow.toast": {
+   "value": "0 8px 24px rgba(0, 0, 0, .35)",
+   "type": "shadow"
+  }
+ },
+ "component": {
+  "button.primary.bg": "{color.action.primary}",
+  "button.primary.text": "{color.text.on-action}",
+  "tab.active.indicator": "{color.action.primary}",
+  "card.border": "{color.border.default}",
+  "console.bg": "{color.bg.terminal}"
+ },
+ "literal": {
+  "font.family.sans": {
+   "$type": "fontFamily",
+   "$value": [
+    "Segoe UI",
+    "IBM Plex Sans",
+    "system-ui",
+    "sans-serif"
+   ]
+  },
+  "font.family.mono": {
+   "$type": "fontFamily",
+   "$value": [
+    "Cascadia Mono",
+    "Cascadia Code",
+    "Consolas",
+    "IBM Plex Mono",
+    "monospace"
+   ]
+  }
+ }
+}

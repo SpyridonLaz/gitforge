@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('agm', {
     if (!CHANNELS.has(channel)) return Promise.resolve({ ok: false, error: `Unknown channel ${channel}` });
     return ipcRenderer.invoke(channel, payload);
   },
+  // Title bar buttons follow the theme: { color: '#rrggbb', symbolColor: '#rrggbb' }.
+  setTitleBar: (colors) => ipcRenderer.send('window:titlebar', colors),
   term: {
     write: (id, data) => ipcRenderer.send('term:write', { id, data }),
     resize: (id, cols, rows) => ipcRenderer.send('term:resize', { id, cols, rows }),
