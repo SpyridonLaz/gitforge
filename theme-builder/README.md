@@ -1,37 +1,41 @@
 # theme-builder output (GitForge)
 
-Made by the `theme-builder` skill. Nothing in `src/` has been changed yet.
+Made with the `theme-builder` skill. The tooling is the `tb` CLI from the theme-builder project (`<Projects>/theme-builder`, install once with `pip install -e <Projects>/theme-builder/python`). This folder holds only GitForge's own inputs and outputs.
 
 | Path | What |
 |---|---|
+| `theme.config.json` | Everything GitForge-specific: themes (layer lists), variable map, structure tokens, stylesheet rewrite rules, mocks, runtime themes |
+| `base.css` | Hand-written rules (layout, components, features). No theme values |
+| `structure.css` | Structure layer appended to the stylesheet (shape, type, depth, indicators) |
 | `audit.md`, `audit.json` | Theme and layout audit; raw values from the source scan |
 | `screens/` | Real screenshots (fixture workspace) and the rendered DOM used by the mocks |
 | `tokens/roles.json` | Map of the app's CSS variables to semantic token names |
-| `tokens/baseline.tokens.json` | Current theme as 3-tier W3C tokens. Values unchanged; density modes proposed |
-| `tokens/direction-*.tokens.json` | Direction overrides: crisp, warm-graphite, deep-teal |
-| `mocks/*.html` | One page per direction: real screens and a component gallery, with dark/light and density toggles |
-| `mocks/_app-tokenized.css` | `styles.css` re-pointed at tokens, with sizes and spacing lifted into density variables. Preview of the apply step |
-| `editor.html` | Interactive theme editor (all directions) |
+| `tokens/baseline.tokens.json` | Original theme as 3-tier W3C tokens; density modes proposed |
+| `tokens/directions.json` | Direction spec; `tb directions` writes `direction-*.tokens.json` and `structure.tokens.json` |
+| `tokens/refine-crisp.tokens.json`, `tokens/indigo.tokens.json` | Refinement and colour layers on top of Crisp |
+| `mocks/*.html`, `editor.html` | One page per direction plus the interactive editor (`tb mocks`); `mocks/gallery.*`, `mocks/frame.css` are their inputs |
 
-Rebuild after changing tokens (`TB_SCRIPTS` = the skill's `scripts/` folder):
+## Applied theme (Crisp, refined, indigo colours)
+
+`src/renderer/styles.css` is generated; never edit it by hand. Change `base.css`, the tokens or `theme.config.json`, then from the project root:
 
 ```powershell
-$env:TB_SCRIPTS = "<path to theme-builder skill>\scripts"
-python theme-builder/tokens/make_directions.py
-python theme-builder/build_mocks.py
+tb apply
 ```
 
+`tb verify` (run by `test/theme-css.test.js`) fails if `styles.css` and a fresh build differ. Other themes: `tb apply --theme warm-graphite` (ids in `theme.config.json` → `themes`).
 
-## Applied theme (Crisp, refined)
+Rebuild directions and mocks after changing tokens:
 
-The app's `src/renderer/styles.css` is generated; never edit it by hand.
-
-- Hand-written rules (layout, components, new features) go in `theme-builder/base.css`.
-- Theme values go in `theme-builder/tokens/` (`direction-crisp` + `refine-crisp`, shared `structure.py`).
-- Regenerate from the project root:
-
-```
-TB_SCRIPTS=theme-builder/scripts python theme-builder/apply_theme.py crisp refine-crisp
+```powershell
+tb directions
+tb mocks
 ```
 
-`test/theme-css.test.js` fails if `styles.css` and a fresh run differ.
+Import colours from an editor export (`*.tokens.css`) as a new layer on top of the current theme:
+
+```powershell
+tb import <export.tokens.css> <name> --theme crisp --colours --skip color.bg --keep color.bg.selected
+```
+
+It writes `tokens/<name>.tokens.json` with only the tokens that differ. Add `<name>` to a theme's layer list in `theme.config.json`.

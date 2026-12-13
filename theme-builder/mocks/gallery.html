@@ -1,0 +1,57 @@
+<section class="gal">
+  <h2>Component gallery</h2>
+  <div class="gal-grid">
+    <div class="gcard"><h3>Buttons</h3><div class="row wrap">
+      <button class="btn">Default</button><button class="btn pri">Primary</button><button class="btn dn">Danger</button>
+      <button class="btn dn solid">Delete</button><button class="btn gh">Ghost</button><button class="btn on">Toggled</button>
+      <button class="btn" disabled>Disabled</button><button class="btn xs">Extra small</button>
+      <span class="seg"><button class="btn on">Unified</button><button class="btn">Side-by-side</button></span></div></div>
+    <div class="gcard"><h3>Inputs</h3><div class="col" style="gap:8px">
+      <input class="in" placeholder="Filter projects"><select class="in"><option>origin</option></select>
+      <textarea class="in" rows="2">Commit message</textarea>
+      <div class="row"><label class="check"><input type="checkbox" checked> Amend</label><label class="check"><input type="checkbox"> Sign-off</label>
+      <label class="lb">Label</label><span class="kbd">Ctrl+`</span></div></div></div>
+    <div class="gcard"><h3>Chips &amp; refs</h3><div class="row wrap">
+      <span class="chip">chip</span><span class="chip ac">.agentic</span><span class="chip ok">clean</span><span class="chip wa">3 changed</span>
+      <span class="chip er">1 conflict</span><span class="chip fill">code 1</span>
+      <span class="refchip local cur">main</span><span class="refchip local">feature/greeting</span><span class="refchip remote">origin/main</span>
+      <span class="refchip tag">v0.2.0</span><span class="refchip head">HEAD</span></div></div>
+    <div class="gcard"><h3>Lists &amp; status</h3><div class="pane" style="border:1px solid var(--ln)">
+      <div class="grp">Changes · 4</div>
+      <div class="r"><span class="st st-A">A</span><span class="nm">usage.md</span><span class="mu2 sm">docs</span></div>
+      <div class="r sel"><span class="st st-M">M</span><span class="nm">app.js</span><span class="mu2 sm">src</span></div>
+      <div class="r"><span class="st st-D">D</span><span class="nm">old.txt</span></div>
+      <div class="r"><span class="st st-U">U</span><span class="nm">merge.js</span><span class="end"><button class="btn xs">Resolve</button></span></div></div></div>
+    <div class="gcard"><h3>Diff</h3><div class="code">
+      <div class="hk">@@ -1,4 +1,4 @@<span class="end"><button class="btn xs">Stage</button></span></div>
+      <div class="dl"><span class="n">1</span><span class="t">function greet(name) {</span></div>
+      <div class="dl d"><span class="n">2</span><span class="t">  return 'Hello ' + name;</span></div>
+      <div class="dl a"><span class="n">2</span><span class="t">  return 'Hello, ' + name.trim();</span></div>
+      <div class="dl f"><span class="n"></span><span class="t"> </span></div></div></div>
+    <div class="gcard"><h3>Merge chunks</h3><div class="code">
+      <div class="dl mchunk ch-ours"><span class="n">1</span><span class="t">ours only</span></div>
+      <div class="dl mchunk ch-theirs"><span class="n">2</span><span class="t">theirs only</span></div>
+      <div class="dl mchunk ch-both"><span class="n">3</span><span class="t">changed on both</span></div>
+      <div class="dl mchunk ch-conflict cur"><span class="n">4</span><span class="t">conflict (current)</span></div>
+      <div class="dl mchunk done"><span class="n">5</span><span class="t">resolved</span></div></div></div>
+    <div class="gcard"><h3>Banners, toasts</h3><div class="col" style="gap:8px">
+      <div class="banner"><b>Merge in progress</b><span class="erx">1 file(s) with conflicts</span></div>
+      <div class="banner info">Rebase paused at 2/5</div>
+      <div class="toast" style="position:static">Pushed main → origin/main</div>
+      <div class="toast err" style="position:static">git push failed: rejected</div>
+      <div class="toast info" style="position:static">Fetched 3 remotes</div></div></div>
+    <div class="gcard"><h3>Dialog &amp; menu</h3><div class="row" style="align-items:flex-start;gap:14px">
+      <div class="modal danger" style="width:300px"><div class="mh">Hard reset main?</div>
+        <div class="mb"><div class="affects">src/app.js<br>docs/usage.md</div><span class="mu">This cannot be undone.</span></div>
+        <div class="mf"><button class="btn">Cancel</button><button class="btn dn solid">Reset</button></div></div>
+      <div class="menu" style="position:static;min-width:180px"><div class="mi">Checkout</div><div class="mi">New branch…</div>
+        <div class="msep"></div><div class="mi dn">Delete branch</div><div class="mi dis">Push</div></div></div></div>
+    <div class="gcard"><h3>KPI &amp; cards</h3><div class="row" style="align-items:stretch">
+      <div class="kpi on" style="width:140px"><span class="mu sm">Unpushed</span><span class="v">2</span><span class="mu sm">repositories</span></div>
+      <div class="card conf" style="width:160px"><span class="title">alpha</span><span class="chip er">1 conflict</span></div>
+      <div class="card norepo" style="width:160px"><span class="title">gamma</span><span class="mu sm">No git repository</span></div></div></div>
+    <div class="gcard"><h3>Console</h3><div class="term-sample">PS C:\Projects\alpha&gt; git status<br>On branch main<br><span class="tsel">Your branch is ahead of 'origin/main' by 3 commits.</span><br>PS C:\Projects\alpha&gt; claude</div></div>
+    <div class="gcard"><h3>Graph lanes</h3><div class="row"><span class="lane" style="background:var(--g0)"></span><span class="lane" style="background:var(--g1)"></span><span class="lane" style="background:var(--g2)"></span><span class="lane" style="background:var(--g3)"></span><span class="lane" style="background:var(--g4)"></span><span class="lane" style="background:var(--g5)"></span><span class="lane" style="background:var(--g6)"></span><span class="lane" style="background:var(--g7)"></span></div></div>
+    <div class="gcard wide"><h3>Colour roles</h3><div class="sws"><div class="sw"><span style="background:var(--color-bg-canvas)"></span><code>--bg</code></div><div class="sw"><span style="background:var(--color-bg-surface)"></span><code>--p1</code></div><div class="sw"><span style="background:var(--color-bg-control)"></span><code>--p2</code></div><div class="sw"><span style="background:var(--color-bg-control-hover)"></span><code>--p3</code></div><div class="sw"><span style="background:var(--color-border-default)"></span><code>--ln</code></div><div class="sw"><span style="background:var(--color-border-strong)"></span><code>--ln2</code></div><div class="sw"><span style="background:var(--color-text-primary)"></span><code>--tx</code></div><div class="sw"><span style="background:var(--color-text-secondary)"></span><code>--mu</code></div><div class="sw"><span style="background:var(--color-text-faint)"></span><code>--mu2</code></div><div class="sw"><span style="background:var(--color-action-primary)"></span><code>--ac</code></div><div class="sw"><span style="background:var(--color-text-accent)"></span><code>--acx</code></div><div class="sw"><span style="background:var(--color-action-tint)"></span><code>--acf</code></div><div class="sw"><span style="background:var(--color-bg-selected)"></span><code>--sel</code></div><div class="sw"><span style="background:var(--color-text-on-action)"></span><code>--onac</code></div><div class="sw"><span style="background:var(--color-status-success)"></span><code>--ok</code></div><div class="sw"><span style="background:var(--color-status-warning)"></span><code>--wa</code></div><div class="sw"><span style="background:var(--color-status-danger)"></span><code>--er</code></div><div class="sw"><span style="background:var(--color-diff-added-bg)"></span><code>--addb</code></div><div class="sw"><span style="background:var(--color-diff-added-text)"></span><code>--addt</code></div><div class="sw"><span style="background:var(--color-diff-deleted-bg)"></span><code>--delb</code></div><div class="sw"><span style="background:var(--color-diff-deleted-text)"></span><code>--delt</code></div><div class="sw"><span style="background:var(--color-merge-ours)"></span><code>--mo</code></div><div class="sw"><span style="background:var(--color-merge-theirs)"></span><code>--mt</code></div><div class="sw"><span style="background:var(--color-merge-conflict)"></span><code>--mx</code></div><div class="sw"><span style="background:var(--color-merge-both)"></span><code>--mb</code></div><div class="sw"><span style="background:var(--color-bg-terminal)"></span><code>--term</code></div><div class="sw"><span style="background:var(--color-graph-lane-0)"></span><code>--g0</code></div><div class="sw"><span style="background:var(--color-graph-lane-1)"></span><code>--g1</code></div><div class="sw"><span style="background:var(--color-graph-lane-2)"></span><code>--g2</code></div><div class="sw"><span style="background:var(--color-graph-lane-3)"></span><code>--g3</code></div><div class="sw"><span style="background:var(--color-graph-lane-4)"></span><code>--g4</code></div><div class="sw"><span style="background:var(--color-graph-lane-5)"></span><code>--g5</code></div><div class="sw"><span style="background:var(--color-graph-lane-6)"></span><code>--g6</code></div><div class="sw"><span style="background:var(--color-graph-lane-7)"></span><code>--g7</code></div></div></div>
+  </div>
+</section>

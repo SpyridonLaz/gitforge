@@ -2,6 +2,10 @@
 
 Newest first. One line per change.
 
+## 2026-12-14
+- Theme tooling moved to the shared theme-builder project (`../theme-builder`, CLI `tb`): `theme-builder/theme.config.json` replaces the copied skill scripts, `apply_theme.py`, `build_mocks.py`, `import_export.py` and `make_directions.py`. `tb apply` writes the same `styles.css` (only the header comment changed); `test/theme-css.test.js` runs `tb verify`.
+- Theme colours: new `indigo` token layer (primary #354fb6 light / #657bd2 dark, text, borders, status) on top of Crisp (refined); backgrounds, console and terminal stay Crisp. Imported from an editor export with the new `theme-builder/tokens/import_export.py`. `src/titlebar.js` dark symbol colour follows the new `--tx`.
+
 ## 2026-12-13
 - v0.2.0: renamed GitGoing → GitForge everywhere (productName, exe `GitForge.exe`, launcher id `gitforge`, repo `SpyridonLaz/gitforge`). Package `name` stays `agentic-git-manager` so userData does not move.
 - Launcher-ready: `npm run dist:launcher` (electron-builder `--win dir`), `.github/workflows/launcher-release.yml` publishes `gitforge-<version>-win-x64.zip` + `SHA256SUMS.txt` on `v*` tags, `scripts/launcher-package.ps1`, `launcher-entry.json`. Repo published as SpyridonLaz/gitforge (public).

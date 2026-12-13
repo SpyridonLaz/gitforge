@@ -1,0 +1,8 @@
+
+/* --- mock shell --- */
+html, body { height: auto; }
+body.mock { overflow: auto; user-select: text; }
+.frame { width: 1440px; height: 900px; position: relative; overflow: hidden; border: 1px solid var(--color-border-strong);
+  zoom: var(--mock-zoom, 1); flex: none; }
+.frame #app { height: 100%; }
+.frame .modal-back, .frame .menu, .frame #toasts { position: absolute; }

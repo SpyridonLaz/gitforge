@@ -1,0 +1,188 @@
+{
+  "color": {
+    "bg": {
+      "selected": {
+        "$type": "color",
+        "$value": "#354fb629",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#657bd238"
+            }
+          }
+        }
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "#d2d5e0",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#2c313f"
+            }
+          }
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "#babfcf",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#3b4154"
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "#1a1c23",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#e5e6eb"
+            }
+          }
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#535a6e",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#9fa5b7"
+            }
+          }
+        }
+      },
+      "faint": {
+        "$type": "color",
+        "$value": "#858ca3",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#656d86"
+            }
+          }
+        }
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#354fb6",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#8294dc"
+            }
+          }
+        }
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#0c0c0c"
+            }
+          }
+        }
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "#111111"
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": "#354fb6",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#657bd2"
+            }
+          }
+        }
+      },
+      "tint": {
+        "$type": "color",
+        "$value": "#354fb61f",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#657bd229"
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "success": {
+        "$type": "color",
+        "$value": "#27864f",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#61d190"
+            }
+          }
+        }
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#a5680d",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#f0aa42"
+            }
+          }
+        }
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#cd291d",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#e6574c"
+            }
+          }
+        }
+      }
+    },
+    "merge": {
+      "ours": {
+        "$type": "color",
+        "$value": "#354fb624",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#657bd22e"
+            }
+          }
+        }
+      }
+    },
+    "graph": {
+      "lane-0": {
+        "$type": "color",
+        "$value": "#354fb6",
+        "$extensions": {
+          "theme-builder": {
+            "modes": {
+              "dark": "#6177d1"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$description": "Crisp (refined), indigo: colours from the editor export current.tokens.css (backgrounds, console and terminal stay Crisp)."
+}

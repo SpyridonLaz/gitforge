@@ -1,0 +1,31 @@
+
+/* --- structure layer (theme-builder): shape, type, depth, layout --- */
+.btn, .in, .rb, .mgut .ab, .busy { border-radius: var(--radius-control); }
+.seg .btn { border-radius: 0; }
+.seg .btn:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.seg .btn:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.btn { font-size: var(--font-size-button); font-weight: var(--font-weight-button); text-transform: var(--button-case); letter-spacing: var(--button-tracking); }
+.btn.xs { font-size: var(--font-size-sm); }
+.chip, .refchip, .kbd, .rb .badge { border-radius: var(--radius-chip); }
+.card, .kpi, .gcard, .affects, .term-sample, .banner { border-radius: var(--radius-surface); }
+.card, .kpi, .gcard { box-shadow: var(--shadow-card); }
+.modal, .menu, .toast { border-radius: var(--radius-overlay); }
+.modal { overflow: hidden; }
+.tabs { gap: var(--tab-gap); padding: var(--tab-inset); }
+.tab { border-radius: var(--radius-tab); border-right-width: var(--tab-divider); }
+.tab.on { background: var(--tab-active-bg); }
+.r.sel, .grow2.sel { box-shadow: var(--row-selected-marker); }
+.r { border-radius: var(--radius-row); margin: 0 var(--row-inset); }
+.card .title, .kpi .v, .modal .mh, .appbar .b { font-family: var(--font-family-display); }
+.kpi .v, .card .title { font-weight: var(--font-weight-display); }
+label.lb, .ph, .ghead, .grp, .gcard h3, .shot-title { font-family: var(--font-family-label); }
+label.lb, .ph, .ghead, .gcard h3 { font-size: var(--font-size-label); }
+.logo { border-radius: var(--radius-logo); }
+.logo::after { border-radius: inherit; }
+#screen-body > .row.grow { gap: var(--layout-gutter); padding: var(--layout-gutter); background: var(--color-bg-canvas); }
+#screen-body > .row.grow > .rail, #screen-body > .row.grow > .dock, #screen-body > .row.grow > .pane {
+  border-radius: var(--radius-pane); overflow: hidden; border-right-color: var(--layout-pane-divider); box-shadow: var(--layout-pane-shadow); }
+.in { border-color: var(--control-border); }
+.ph { background: var(--pane-header-bg); }
+.grp { background: var(--group-bg); border-color: var(--group-border); }
+#screen-body > .row.grow > .splitter-v { margin: 0 calc(-2px - var(--layout-gutter) / 2); }

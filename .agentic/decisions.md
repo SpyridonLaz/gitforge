@@ -25,6 +25,7 @@ Never re-propose a rejected or superseded idea without new information.
 | 2026-12-13 | User data stays in `app.getPath('userData')` (`%APPDATA%gentic-git-manager`); nothing is written beside the exe | Launcher installs each version in a new folder and deletes the old one. |
 | 2026-12-13 | GitHub repo `SpyridonLaz/gitforge`, public; `main` is the release branch | User's choice. |
 | 2026-12-13 | Renamed GitGoing → GitForge before the first catalog entry, so the launcher id changed once to `gitforge` | User's choice; nothing was installed under the old id yet. |
+| 2026-12-14 | Theme colours = indigo layer from the user's editor export; backgrounds, console and terminal stay Crisp. Lower contrast accepted: input outline ~1.8:1, faint text 3.35/3.68:1, light on-danger 3.53:1 | User's choice; they prefer these colours over Crisp's contrast fixes. |
 
 ## Superseded
 | Date | Was | Replaced by |

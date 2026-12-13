@@ -6,7 +6,7 @@
 // Height of the overlay = .appbar height (--size-appbar 40px) minus its 1px bottom border,
 // so the border line stays visible under the window buttons.
 const OVERLAY_HEIGHT = 39;
-const DARK = { color: '#0f1115', symbolColor: '#f2f4f8' }; // = --p1 / --tx (dark) in styles.css
+const DARK = { color: '#0f1115', symbolColor: '#e5e6eb' }; // = --p1 / --tx (dark) in styles.css
 
 const HEX = /^#[0-9a-f]{6}$/i;
 // Accept only plain #rrggbb colours from the renderer; anything else -> null (ignored).

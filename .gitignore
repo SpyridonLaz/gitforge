@@ -5,3 +5,4 @@ out/
 .DS_Store
 *.skill
 dist-launcher/
+__pycache__/
