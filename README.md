@@ -1,4 +1,4 @@
-# GitGoing
+# GitForge
 
 A desktop git manager (Electron) for every project under the `Projects/` workspace, laid out like the IntelliJ / JetBrains git tool. In each project, code and `.agentic/` changes are shown side by side. A built-in PowerShell console is meant for running Claude Code (or plain git) next to the GUI.
 
@@ -36,9 +36,9 @@ A desktop git manager (Electron) for every project under the `Projects/` workspa
   - Accounts for GitHub, GitLab, Bitbucket, Azure DevOps or a self-hosted host.
   - "Use here" sets the repository's commit name and email, credential username and SSH key.
 - **Tray**
-  - Closing the window asks whether to keep GitGoing in the system tray (with "Remember my choice"), so it opens instantly next time. Consoles keep running while it's hidden.
+  - Closing the window asks whether to keep GitForge in the system tray (with "Remember my choice"), so it opens instantly next time. Consoles keep running while it's hidden.
   - Tray icon: click to open; right-click for Open, "When closing the window: Ask me / Stay in tray / Quit", and Quit.
-  - Only one GitGoing runs at a time: starting it again brings back the existing window.
+  - Only one GitForge runs at a time: starting it again brings back the existing window.
 - **Console** (bottom, `Ctrl+``)
   - A real terminal (PowerShell, Command Prompt or Git Bash) opened in the current project.
   - **Pin** keeps it open on every screen; unpinned, it hides when you click elsewhere.
@@ -58,7 +58,7 @@ The workspace defaults to this app's parent folder (`Projects/`). Override with 
 ```powershell
 npm run dist
 ```
-This builds `dist\GitGoing-<version>-portable.exe`: one file, nothing to install. It needs Git on PATH. It isn't code-signed, so SmartScreen warns on first run (More info → Run anyway).
+This builds `dist\GitForge-<version>-portable.exe`: one file, nothing to install. It needs Git on PATH. It isn't code-signed, so SmartScreen warns on first run (More info → Run anyway).
 
 How the packaged app picks its workspace:
 1. `AGM_WORKSPACE`
@@ -81,7 +81,7 @@ Bump `version` in `package.json`, commit, then push a matching tag:
 git tag v0.1.0
 git push --follow-tags
 ```
-The `Launcher release` workflow builds `dist\win-unpacked` (`npm run dist:launcher`), zips it with `scripts\launcher-package.ps1` and publishes `gitgoing-<version>-win-x64.zip` + `SHA256SUMS.txt`. It fails if the tag and `package.json` disagree. The catalog entry is in `launcher-entry.json`.
+The `Launcher release` workflow builds `dist\win-unpacked` (`npm run dist:launcher`), zips it with `scripts\launcher-package.ps1` and publishes `gitforge-<version>-win-x64.zip` + `SHA256SUMS.txt`. It fails if the tag and `package.json` disagree. The catalog entry is in `launcher-entry.json`.
 
 ## Layout
 - `src/main.js`: Electron main process. Validated IPC, and every repo path is checked to be inside the workspace.

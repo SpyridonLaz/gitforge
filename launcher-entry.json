@@ -1,9 +1,9 @@
 {
-  "id": "gitgoing",
-  "name": "GitGoing",
+  "id": "gitforge",
+  "name": "GitForge",
   "tagline": "JetBrains-style git manager for your Projects workspace",
-  "repo": "SpyridonLaz/gitgoing",
+  "repo": "SpyridonLaz/gitforge",
   "publisher": "SpyridonLaz",
   "color": "#3B82F6",
-  "exe": "GitGoing.exe"
+  "exe": "GitForge.exe"
 }

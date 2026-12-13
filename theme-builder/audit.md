@@ -1,4 +1,4 @@
-# Theme audit — GitGoing
+# Theme audit — GitForge
 
 ## Stack & sources used
 - Electron 33, vanilla JS renderer, one stylesheet: `src/renderer/styles.css` (258 lines). No framework, no bundler, strict CSP (`style-src 'self' 'unsafe-inline'`).

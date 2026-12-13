@@ -1,7 +1,7 @@
 # To do
 
 ## Waiting on the user
-- [ ] Check the first launcher release (Actions → Launcher release for `v0.1.0`) and add `launcher-entry.json` to `app-suite-launcher/catalog/apps.json` (+ optional icon `src/assets/icon.png` → `catalog/icons/gitgoing.png`).
+- [ ] Check the first launcher release (Actions → Launcher release for `v0.1.0`) and add `launcher-entry.json` to `app-suite-launcher/catalog/apps.json` (+ optional icon `src/assets/icon.png` → `catalog/icons/gitforge.png`).
 - [ ] Next release: bump `package.json` `version`, commit, `git tag v<version>`, `git push --follow-tags`.
 - [ ] Answer the open questions in `decisions.md` → Open (Electron upgrade, put this project under git).
 - [ ] Add your real accounts in Remotes & Accounts (GitHub / GitLab …) and try "Use here" on a repo.

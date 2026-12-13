@@ -66,7 +66,7 @@ function refreshTrayMenu() {
 function ensureTray() {
   if (tray) return;
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png')));
-  tray.setToolTip('GitGoing');
+  tray.setToolTip('GitForge');
   tray.on('click', showWindow);
   tray.on('double-click', showWindow);
   refreshTrayMenu();
@@ -79,7 +79,7 @@ function hideToTray(win) {
   win.hide();
   if (!trayHintShown && process.platform === 'win32') {
     trayHintShown = true;
-    try { tray.displayBalloon({ title: 'GitGoing is still running', content: 'Click the tray icon to open it. Right-click it to quit.', noSound: true }); } catch { /* balloons are optional */ }
+    try { tray.displayBalloon({ title: 'GitForge is still running', content: 'Click the tray icon to open it. Right-click it to quit.', noSound: true }); } catch { /* balloons are optional */ }
   }
 }
 
@@ -107,7 +107,7 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 620,
     backgroundColor: '#090a0d', // = --bg (dark) in styles.css, so the first frame matches the theme
-    title: 'GitGoing',
+    title: 'GitForge',
     // One bar: the app bar is the title bar; Windows draws only its buttons over it.
     titleBarStyle: 'hidden',
     titleBarOverlay: { ...TB.DARK, height: TB.OVERLAY_HEIGHT },
@@ -307,13 +307,13 @@ function askForWorkspace(documentsDir) {
     if (!dir) return null;
     const c = W.checkPicked(dir);
     if (!c.ok) {
-      dialog.showMessageBoxSync({ type: 'warning', title: 'GitGoing', message: c.reason });
+      dialog.showMessageBoxSync({ type: 'warning', title: 'GitForge', message: c.reason });
       continue;
     }
     if (c.marker) return dir;
     const use = dialog.showMessageBoxSync({
       type: 'question',
-      title: 'GitGoing',
+      title: 'GitForge',
       message: `"${dir}" has no .agentic\\AGENT.md, so it may not be your projects folder.`,
       detail: 'The app can only read and change repositories inside this folder.',
       buttons: ['Pick another folder', 'Use this folder'],
@@ -343,7 +343,7 @@ function pickWorkspace() {
   return path.resolve(dir);
 }
 
-// One GitGoing at a time: launching it again brings back the window, even
+// One GitForge at a time: launching it again brings back the window, even
 // from the tray, instead of starting a second copy.
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();

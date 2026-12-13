@@ -1,4 +1,4 @@
-# Publishes a launcher-ready release: gitgoing-<version>-win-x64.zip + SHA256SUMS.txt.
+# Publishes a launcher-ready release: gitforge-<version>-win-x64.zip + SHA256SUMS.txt.
 # Added by the launcher-ready skill. Contract: app-suite-launcher/docs/app-contract.md
 name: Launcher release
 
@@ -10,8 +10,8 @@ permissions:
   contents: write # create the release and upload its files
 
 env:
-  APP_ID: gitgoing
-  APP_EXE: GitGoing.exe
+  APP_ID: gitforge
+  APP_EXE: GitForge.exe
   BUILD_OUTPUT: dist/win-unpacked
 
 jobs:

@@ -1,4 +1,4 @@
-"""Structural tokens (shape, type, depth, layout) — defaults reproduce GitGoing exactly as shipped.
+"""Structural tokens (shape, type, depth, layout) — defaults reproduce GitForge exactly as shipped.
 Imported by make_directions.py; directions override any of these under their "_struct" key.
 Values are DTCG ($type, $value); a tuple (value, {mode: value}) adds density/colour modes.
 """

@@ -1,4 +1,4 @@
-# theme-builder output (GitGoing)
+# theme-builder output (GitForge)
 
 Made by the `theme-builder` skill. Nothing in `src/` has been changed yet.
 

@@ -37,7 +37,7 @@
   --mono: var(--font-family-mono);
   --lh: var(--size-code-line);
 }
-/* GitGoing — square, dense, enterprise UI. */
+/* GitForge — square, dense, enterprise UI. */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }

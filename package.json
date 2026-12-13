@@ -11,7 +11,7 @@
   },
   "build": {
     "appId": "local.agentic-git-manager",
-    "productName": "GitGoing",
+    "productName": "GitForge",
     "directories": { "output": "dist" },
     "files": [
       "src/**/*",
@@ -23,7 +23,7 @@
     "asarUnpack": ["node_modules/node-pty/**"],
     "npmRebuild": false,
     "win": { "target": "portable", "signAndEditExecutable": false },
-    "portable": { "artifactName": "GitGoing-${version}-portable.exe" }
+    "portable": { "artifactName": "GitForge-${version}-portable.exe" }
   },
   "author": "",
   "license": "MIT",

@@ -1,4 +1,4 @@
-"""Generate direction override files for GitGoing from compact palettes.
+"""Generate direction override files for GitForge from compact palettes.
 Each direction only lists the semantic colours it changes (light, dark); new primitives
 live under color.<direction>.* so directions never collide with the baseline or each other.
 Run from the project root:  python theme-builder/tokens/make_directions.py

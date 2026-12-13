@@ -47,7 +47,7 @@ test('PROMPT has the expected dialog options', () => {
   assert.equal(T.PROMPT.checkboxLabel, 'Remember my choice');
   assert.equal(T.PROMPT.checkboxChecked, false);
   assert.equal(T.PROMPT.type, 'question');
-  assert.equal(T.PROMPT.title, 'GitGoing');
+  assert.equal(T.PROMPT.title, 'GitForge');
 });
 
 // ---- promptResult
@@ -89,11 +89,11 @@ function mkOn() {
 test('menuTemplate: top-level layout', () => {
   const m = T.menuTemplate('ask', mkOn());
   assert.equal(m.length, 5);
-  assert.equal(m[0].label, 'Open GitGoing');
+  assert.equal(m[0].label, 'Open GitForge');
   assert.equal(m[1].type, 'separator');
   assert.equal(m[2].label, 'When closing the window');
   assert.equal(m[3].type, 'separator');
-  assert.equal(m[4].label, 'Quit GitGoing');
+  assert.equal(m[4].label, 'Quit GitForge');
 });
 test('menuTemplate: submenu has three radio items in order', () => {
   const sub = T.menuTemplate('ask', mkOn())[2].submenu;

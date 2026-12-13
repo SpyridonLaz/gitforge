@@ -1,4 +1,4 @@
-"""Build GitGoing theme mocks + editor from the app's real DOM and stylesheet.
+"""Build GitForge theme mocks + editor from the app's real DOM and stylesheet.
 
   python theme-builder/build_mocks.py            (from the project root; TB_SCRIPTS = skill scripts dir)
 
@@ -225,8 +225,8 @@ def screens_html(dom):
 def page(name, why, token_css, app_css, body):
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark" data-density="comfortable">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitGoing theme: {html.escape(name)}</title>
-<meta name="claude:search" content="Theme mock for the GitGoing desktop git manager in the {html.escape(name)} direction. Shows the projects overview, repository log and three-way merge screens plus a component gallery, with dark/light and compact/comfortable/spacious toggles. A design-system preview or theme comparison sheet.">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitForge theme: {html.escape(name)}</title>
+<meta name="claude:search" content="Theme mock for the GitForge desktop git manager in the {html.escape(name)} direction. Shows the projects overview, repository log and three-way merge screens plus a component gallery, with dark/light and compact/comfortable/spacious toggles. A design-system preview or theme comparison sheet.">
 <style>{token_css}</style>
 <style>{app_css}{GALLERY_CSS}
 .mock-head {{ position: sticky; top: 0; z-index: 400; display: flex; gap: 12px; align-items: center; padding: 10px 20px;
@@ -238,7 +238,7 @@ def page(name, why, token_css, app_css, body):
 .note {{ color: var(--mu2); font-size: 11px; }}
 </style></head>
 <body class="mock">
-<div class="mock-head"><h1>GitGoing — {html.escape(name)}</h1><p>{html.escape(why)}</p><span class="spacer"></span>
+<div class="mock-head"><h1>GitForge — {html.escape(name)}</h1><p>{html.escape(why)}</p><span class="spacer"></span>
   <span class="seg"><button class="btn on" data-set="theme=dark">Dark</button><button class="btn" data-set="theme=light">Light</button></span>
   <span class="seg"><button class="btn" data-set="density=compact">Compact</button><button class="btn on" data-set="density=comfortable">Comfortable</button><button class="btn" data-set="density=spacious">Spacious</button></span>
 </div>
@@ -285,7 +285,7 @@ def main():
                  tpl, flags=re.S)
     tpl = re.sub(r'(<div id="preview">).*?(</div>\s*</main>)',
                  lambda m: m.group(1) + body + "\n    " + m.group(2), tpl, flags=re.S)
-    tpl = tpl.replace("<title>Theme editor</title>", "<title>GitGoing theme editor</title>\n<meta name=\"claude:search\" content=\"Interactive theme editor for the GitGoing desktop git manager. Switch between four colour directions, dark or light and three densities, retarget colour roles or edit raw colours, and watch the real app screens update; export the result as design tokens or CSS. A design-token editor or theme customizer.\">").replace(">Theme editor</h1>", ">GitGoing theme</h1>")
+    tpl = tpl.replace("<title>Theme editor</title>", "<title>GitForge theme editor</title>\n<meta name=\"claude:search\" content=\"Interactive theme editor for the GitForge desktop git manager. Switch between four colour directions, dark or light and three densities, retarget colour roles or edit raw colours, and watch the real app screens update; export the result as design tokens or CSS. A design-token editor or theme customizer.\">").replace(">Theme editor</h1>", ">GitForge theme</h1>")
     open(os.path.join(TB, "editor.html"), "w", encoding="utf-8").write(tpl)
     print("editor: editor.html")
 
