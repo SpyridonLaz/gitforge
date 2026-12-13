@@ -3,7 +3,7 @@
 Newest first. One line per change.
 
 ## 2026-12-13
-- Renamed GitGoing → GitForge everywhere (productName, exe `GitForge.exe`, launcher id `gitforge`, repo `SpyridonLaz/gitforge`). Package `name` stays `agentic-git-manager` so userData does not move.
+- v0.2.0: renamed GitGoing → GitForge everywhere (productName, exe `GitForge.exe`, launcher id `gitforge`, repo `SpyridonLaz/gitforge`). Package `name` stays `agentic-git-manager` so userData does not move.
 - Launcher-ready: `npm run dist:launcher` (electron-builder `--win dir`), `.github/workflows/launcher-release.yml` publishes `gitforge-<version>-win-x64.zip` + `SHA256SUMS.txt` on `v*` tags, `scripts/launcher-package.ps1`, `launcher-entry.json`. Repo published as SpyridonLaz/gitforge (public).
 
 ## 2026-12-12
