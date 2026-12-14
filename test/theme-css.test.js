@@ -114,11 +114,11 @@ test('theme css: xterm viewport rule is present', () => {
   assert.match(css, /\.xterm-viewport/);
 });
 
-test('tb verify passes and tb apply is deterministic and reproduces the committed stylesheet', (t) => {
-  const probe = spawnSync('tb', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' });
-  if (probe.error || probe.status !== 0) return t.skip('tb not available');
+test('themeforge verify passes and themeforge apply is deterministic and reproduces the committed stylesheet', (t) => {
+  const probe = spawnSync('themeforge', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' });
+  if (probe.error || probe.status !== 0) return t.skip('themeforge not available');
   const before = fs.readFileSync(CSS_PATH);
-  const run = (...args) => spawnSync('tb', args, {
+  const run = (...args) => spawnSync('themeforge', args, {
     cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, encoding: 'utf8', shell: process.platform === 'win32',
   });
   try {
