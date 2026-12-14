@@ -1,9 +1,18 @@
 {
-  "id": "gitforge",
   "name": "GitForge",
   "tagline": "JetBrains-style git manager for your Projects workspace",
-  "repo": "SpyridonLaz/gitforge",
-  "publisher": "SpyridonLaz",
-  "color": "#3B82F6",
-  "exe": "GitForge.exe"
+  "description": "GitForge is a desktop git manager for every project in your Projects workspace, laid out like the JetBrains git tool. Each project's code and .agentic changes are shown side by side and committed separately.\n\nA built-in console (PowerShell, Command Prompt or Git Bash) runs Claude Code or plain git next to the GUI, and git work done there refreshes the app's views automatically. Every destructive action asks first and says whether it can be undone.",
+  "features": [
+    { "title": "Projects overview", "text": "One card per repo with branch, sync state, conflicts, stashes and last commit, plus filters for changes, unpushed, behind and conflicts." },
+    { "title": "Commit by side", "text": "Stage and commit code and .agentic changes separately, with amend, sign-off and commit-and-push." },
+    { "title": "Log and diffs", "text": "Coloured commit graph, branch tree, unified or side-by-side diffs with per-hunk stage, unstage and discard, and blame." },
+    { "title": "Merge resolver", "text": "Three panes, Ours, Result and Theirs, with per-chunk apply or ignore, F7 navigation and continue or abort." },
+    { "title": "Branches, tags, shelves", "text": "Checkout, merge, rebase, cherry-pick, revert and reset; create and push tags; shelve and unshelve stashes." },
+    { "title": "Remotes and accounts", "text": "Any number of remotes per repo, and accounts for GitHub, GitLab, Bitbucket, Azure DevOps or a self-hosted server." },
+    { "title": "Built-in console", "text": "A real terminal in the current project, pinnable across screens, with a button that starts Claude Code." },
+    { "title": "Tray", "text": "Optionally stays in the system tray so it opens instantly; consoles keep running while hidden." }
+  ],
+  "platforms": ["Windows"],
+  "exe": "GitForge.exe",
+  "icon": "src/assets/icon.png"
 }
