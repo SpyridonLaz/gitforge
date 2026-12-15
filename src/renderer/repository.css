@@ -1,0 +1,65 @@
+/* Repository screen: four-corner docking layout, code editor, syntax colours.
+   Layout only: every colour comes from the theme tokens in styles.css, apart from
+   the syntax token colours, which have a light-theme variant. */
+
+/* ---------- docking ---------- */
+.dk { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; position: relative; background: var(--bg); }
+.dk-rail { width: 40px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; background: var(--p1); }
+.dk-rail.l { border-right: 1px solid var(--ln); }
+.dk-rail.r { border-left: 1px solid var(--ln); }
+.dk-group { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 4px; }
+.dk-sep { width: 22px; height: 1px; flex: none; background: var(--ln); margin: 4px 0; }
+.dk-rail .rb { touch-action: none; }
+.dk-center { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.dk-band { display: flex; min-width: 0; min-height: 0; }
+.dk-band.t { flex: none; height: 50%; }
+.dk-band.b { flex: 1 1 0; }
+.dk-band.solo { flex: 1 1 0; height: auto; }
+.dk-win, .dk-stack { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--p1); }
+.dk-stack { flex: none; }
+.dk-win > * { flex: 1 1 0; min-height: 0; }
+.dk-split { flex: none; position: relative; background: var(--ln); z-index: 2; }
+.dk-split.x { width: 1px; cursor: col-resize; }
+.dk-split.y { height: 1px; cursor: row-resize; }
+.dk-split.x::after { content: ''; position: absolute; top: 0; bottom: 0; left: -3px; right: -3px; }
+.dk-split.y::after { content: ''; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; }
+.dk-split.static { cursor: default; }
+.dk-split:not(.static):hover, .dk-split.drag { background: var(--ac); }
+.dk-targets { position: absolute; inset: 0; z-index: 50; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 8px; padding: 8px; background: color-mix(in srgb, var(--bg) 55%, transparent); pointer-events: none; }
+.dk-targets > div { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--ln2); border-radius: var(--radius-surface); color: var(--mu); font-size: var(--font-size-sm); }
+.dk-targets > div.over { border-style: solid; border-color: var(--ac); background: var(--acf); color: var(--tx); }
+
+/* editor tool window (tabs + content) */
+.ed-win { flex: 1 1 0; }
+.ed-body { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+.ed-body > .col { min-height: 0; }
+.ed-empty { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--mu); }
+.git-win > .log-wrap { flex: 1 1 0; }
+
+/* ---------- code editor ---------- */
+.edit-surface { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: var(--p1); }
+.edit-surface.hidden { display: none; }
+.edit-lines, .edit-paint, .edit-input {
+  margin: 0; padding: 6px 10px; border: 0; font: 13px/21px var(--mono); white-space: pre; tab-size: 4; letter-spacing: 0; box-sizing: border-box; }
+.edit-lines { position: absolute; left: 0; top: 0; bottom: 0; width: 52px; overflow: hidden; text-align: right; color: var(--mu2); background: var(--p2); border-right: 1px solid var(--ln); user-select: none; padding-right: 8px; padding-left: 0; }
+.edit-paint, .edit-input { position: absolute; top: 0; bottom: 0; left: 52px; right: 0; }
+.edit-paint { overflow: hidden; pointer-events: none; color: var(--tx); }
+.edit-input { overflow: auto; resize: none; outline: none; background: transparent; color: transparent; caret-color: var(--tx); }
+.edit-input::selection { background: var(--tsel); color: transparent; }
+.edit-input[readonly] { cursor: default; }
+.toolbar select.in { height: var(--control-height-sm); max-width: 130px; }
+
+/* ---------- syntax colours (highlight.js tokens) ---------- */
+.hljs-keyword, .hljs-tag, .hljs-selector-tag, .hljs-meta, .hljs-doctag { color: #d39bff; }
+.hljs-attr, .hljs-title, .hljs-name, .hljs-section, .hljs-built_in, .hljs-selector-class, .hljs-selector-id { color: #83baff; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute { color: #9edb9f; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-symbol, .hljs-type, .hljs-params, .hljs-template-variable { color: #ffbc83; }
+.hljs-comment, .hljs-quote { color: #8796ac; font-style: italic; }
+.hljs-deletion { color: var(--delt); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: var(--font-weight-strong); }
+:root.light .hljs-keyword, :root.light .hljs-tag, :root.light .hljs-selector-tag, :root.light .hljs-meta, :root.light .hljs-doctag { color: #8a2fc9; }
+:root.light .hljs-attr, :root.light .hljs-title, :root.light .hljs-name, :root.light .hljs-section, :root.light .hljs-built_in, :root.light .hljs-selector-class, :root.light .hljs-selector-id { color: #1f5fb8; }
+:root.light .hljs-string, :root.light .hljs-regexp, :root.light .hljs-addition, :root.light .hljs-attribute { color: #2a7a2e; }
+:root.light .hljs-number, :root.light .hljs-literal, :root.light .hljs-variable, :root.light .hljs-symbol, :root.light .hljs-type, :root.light .hljs-params, :root.light .hljs-template-variable { color: #b25a00; }
+:root.light .hljs-comment, :root.light .hljs-quote { color: #6b7488; }

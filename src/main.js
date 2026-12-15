@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, shell, dialog, Tray, Menu, nativeImage } = 
 const path = require('node:path');
 const fsp = require('node:fs/promises');
 const G = require('./git');
+const Editor = require('./editor');
 const { kickoff } = require('./kickoff');
 const A = require('./accounts');
 const { ConsoleManager } = require('./console');
@@ -47,6 +48,17 @@ function quitApp() {
   app.quit();
 }
 
+// Unsaved editor text: hold the quit, show the window and let the renderer save first.
+// The renderer calls editor:quit once everything is on disk.
+let editorDirty = false;
+function holdQuitForEditor() {
+  if (!editorDirty || !mainWin || mainWin.isDestroyed() || mainWin.webContents.isCrashed()) return false;
+  quitting = false;
+  showWindow();
+  mainWin.webContents.send('editor:flush');
+  return true;
+}
+
 function showWindow() {
   if (!mainWin || mainWin.isDestroyed()) { createWindow(); return; }
   if (mainWin.isMinimized()) mainWin.restore();
@@ -86,7 +98,11 @@ function hideToTray(win) {
 // Closing the window: stay in the tray, quit, or ask (with "Remember my choice").
 function onClose(win, e) {
   const act = T.closeAction(savedCloseChoice(), quitting);
-  if (act === 'quit') { if (!quitting) quitApp(); return; } // quit the app (macOS too), not just the window
+  if (act === 'quit') {
+    if (holdQuitForEditor()) { e.preventDefault(); return; }
+    if (!quitting) quitApp();
+    return;
+  } // quit the app (macOS too), not just the window
   e.preventDefault();
   if (act === 'tray') { hideToTray(win); return; }
   if (asking) return;
@@ -125,7 +141,14 @@ function createWindow() {
   const wc = win.webContents;
   mainWin = win;
   win.on('close', (e) => onClose(win, e));
-  win.on('closed', () => { consoles.killAllFor(wc); if (mainWin === win) mainWin = null; });
+  // A dead or frozen page can't answer the flush request: don't let it block quitting.
+  wc.on('render-process-gone', () => { if (mainWin === win) editorDirty = false; });
+  win.on('unresponsive', () => { if (mainWin === win) editorDirty = false; });
+  // Reloading the page (Ctrl+R) would drop editor text that is not saved yet.
+  wc.on('before-input-event', (e, input) => {
+    if (editorDirty && input.type === 'keyDown' && (input.control || input.meta) && input.key.toLowerCase() === 'r') e.preventDefault();
+  });
+  win.on('closed', () => { consoles.killAllFor(wc); if (mainWin === win) { mainWin = null; editorDirty = false; } });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
 
@@ -164,6 +187,8 @@ function registerIpc() {
   handle('clean', (p) => G.clean(R(p)));
   handle('listFiles', (p) => G.listFiles(R(p)));
   handle('readFile', (p) => G.readWorkingFile(R(p), p.file));
+  handle('editor:read', p => Editor.read(WORKSPACE, R(p), p.file));
+  handle('editor:save', p => Editor.save(WORKSPACE, R(p), p));
   handle('showFile', (p) => G.showFile(R(p), p.rev, p.file));
   handle('blame', (p) => G.blame(R(p), p.file));
 
@@ -266,6 +291,12 @@ function registerIpc() {
     shell: p.shell, cwd: p.repo ? R(p) : WORKSPACE, cols: p.cols, rows: p.rows,
   }));
   ipcMain.on('term:write', (e, p) => { try { consoles.write(e.sender, p.id, p.data); } catch { /* gone */ } });
+  ipcMain.on('editor:dirty', (e, dirty) => { if (mainWin && e.sender === mainWin.webContents) editorDirty = dirty === true; });
+  ipcMain.on('editor:quit', (e) => {
+    if (!mainWin || e.sender !== mainWin.webContents) return;
+    editorDirty = false;
+    quitApp();
+  });
   ipcMain.on('window:titlebar', (e, p) => {
     const c = TB.overlayColors(p);
     const win = BrowserWindow.fromWebContents(e.sender);
@@ -363,7 +394,8 @@ if (gotLock) app.whenReady().then(() => {
 // Windows logoff/shutdown skips before-quit: stop the consoles here too.
 app.on('session-end', () => consoles.killAll());
 
-app.on('before-quit', () => {
+app.on('before-quit', (e) => {
+  if (holdQuitForEditor()) { e.preventDefault(); return; }
   quitting = true;
   consoles.killAll();
   if (tray) { tray.destroy(); tray = null; }

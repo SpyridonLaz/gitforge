@@ -195,8 +195,8 @@
   }
 
   // ---------- plain file viewer (with optional blame) ----------
-  function openFileTab({ repo, file }) {
-    let blame = false;
+  function openFileTab({ repo, file, annotate = false }) {
+    let blame = !!annotate;
     const body = h('div', { class: 'scroll' });
     const blameBtn = h('button', { class: 'btn xs', text: 'Annotate (blame)', on: { click: () => { blame = !blame; refresh(); } } });
     const toolbar = h('div', { class: 'toolbar' },

@@ -1,36 +1,38 @@
 'use strict';
-// Repository screen (IntelliJ layout): tool-window toggles on the left rail
-// (Project tree, Commit with Stage / Shelve tabs), editor tabs in the middle (Log, diffs,
-// files, Merge), console docked at the bottom.
+// Repository screen (IntelliJ layout): four dockable tool windows (Project tree,
+// Editor tabs, Commit with Stage / Shelve tabs, Git log). Each window's icon on a
+// side rail toggles it; dragging the icon to a corner moves the window there.
+// The console stays docked at the bottom of the screen.
 (function (App) {
   const { h, icon, api, run, toast, form, modal, confirmDestructive, contextMenu, store, debounce } = App;
 
   let S = null; // state of the open repository screen
 
+  const DOCK_DEFAULTS = {
+    pos: { tree: 'tl', editor: 'tr', commit: 'bl', git: 'bl' },
+    hidden: ['commit'], width: { tl: 24, tr: 24, bl: 24, br: 24 }, height: 380, ratios: {}, outer: {},
+  };
+
   function render(container, repo, opts = {}) {
     if (S) S.dispose();
-    const tools = store.get('tools', { tree: false, commit: true, shelf: false });
     S = {
-      repo, status: null, tools, tabs: [], active: null, preview: null, panels: {}, offs: [],
+      repo, status: null, tabs: [], active: null, preview: null, panels: {}, offs: [],
       dispose() { this.offs.forEach((f) => f()); },
     };
-    const rail = h('nav', { class: 'rail', 'aria-label': 'Tool windows' });
-    const dock = h('div', { class: 'dock' });
-    const dockSplit = h('div', { class: 'splitter-v' });
     const tabBar = h('div', { class: 'tabs', role: 'tablist' });
     const banner = h('div', { class: 'banner hidden' });
-    const editor = h('div', { class: 'col grow' });
-    const center = h('div', { class: 'col grow pane' }, banner, tabBar, editor);
-    container.append(h('div', { class: 'row grow', style: { alignItems: 'stretch', gap: '0' } }, rail, dock, dockSplit, center));
-    Object.assign(S, { rail, dock, dockSplit, tabBar, banner, editor });
-    App.resizable(dockSplit, dock, { axis: 'x', key: 'dockW', min: 220, max: 700 });
+    const empty = h('div', { class: 'ed-empty' }, icon('diff'), h('span', { text: 'No open files' }),
+      h('span', { class: 'mu2 sm', text: 'Click a file in Project to open it here.' }));
+    const editor = h('div', { class: 'ed-body' }, empty);
+    const editorWin = h('section', { class: 'pane ed-win' }, banner, tabBar, editor);
+    Object.assign(S, { tabBar, banner, editor, empty });
 
     // Callbacks from panels ignore results that arrive after the user switched
     // to another repository, so one repo's status never repaints another's screen.
     const mine = () => S && S.ctx === ctx;
     const ctx = {
       repo,
-      openDiff, openFile, openMerge, openConflicts: () => openMerge(), openCompare,
+      openDiff, openFile, openBlame, openMerge, openConflicts: () => openMerge(), openCompare,
       onStatus: (st) => { if (mine()) onStatus(st); },
       onShelfCount: (n) => { if (mine()) { S.shelfCount = n; paintRail(); paintCommitTabs(); } },
       isCurrent: mine,
@@ -41,26 +43,44 @@
     S.panels.tree = App.Tree.create(ctx);
     S.panels.shelf = App.Shelf.create(ctx);
     S.panels.commit = makeCommitWindow();
-    paintRail();
-    paintDock();
-
     S.log = App.Log.create(ctx);
-    addTab({ id: 'log', title: 'Log', icon: 'commit', el: S.log.el, refresh: S.log.refresh, pinned: true });
-    activate('log');
+    const gitWin = h('section', { class: 'pane git-win' }, S.log.el);
+
+    const changeCount = () => (S && S.status ? S.status.staged.length + S.status.unstaged.length + S.status.conflicted.length : 0);
+    S.dock = App.Docking.create({
+      key: 'dock',
+      defaults: DOCK_DEFAULTS,
+      exclusive: [['commit', 'git']],
+      windows: [
+        { id: 'tree', title: 'Project', icon: 'tree', el: S.panels.tree.el, narrow: true },
+        { id: 'editor', title: 'Editor', icon: 'diff', el: editorWin },
+        { id: 'commit', title: 'Commit', icon: 'commit', el: S.panels.commit.el, badge: changeCount },
+        { id: 'git', title: 'Git', icon: 'branch', el: gitWin },
+      ],
+      railExtras,
+    });
+    container.append(S.dock.el);
+    paintTabs();
     if (opts.tab === 'merge') openMerge();
 
     const refreshAll = debounce(() => refresh(), 150);
     S.offs.push(App.bus.on('repo:changed', refreshAll));
     S.offs.push(App.bus.on('console:activity', refreshAll));
-    S.offs.push(App.bus.on('log:file', (file) => { activate('log'); S.log.setFile(file); }));
+    S.offs.push(App.bus.on('log:file', (file) => { S.dock.show('git'); S.log.setFile(file); }));
     S.offs.push(App.bus.on('console:toggle', () => paintRail()));
   }
 
-  // ---------- rail and dock ----------
-  const TOOLS = [
-    { key: 'tree', label: 'Project files', icon: 'tree' },
-    { key: 'commit', label: 'Commit', icon: 'commit' },
-  ];
+  // ---------- rail and tool windows ----------
+  // Buttons under the movable window icons on the left rail.
+  function railExtras() {
+    const conflicts = S && S.status ? S.status.conflicted.length : 0;
+    return [
+      h('button', { class: 'rb', title: 'Merge conflicts', on: { click: () => openMerge() } },
+        icon('merge', ''), conflicts ? h('span', { class: 'badge', text: String(conflicts) }) : null),
+      h('button', { class: `rb ${App.Console.isOpen() ? 'on' : ''}`, title: 'Console (Ctrl+`)', dataset: { tool: 'console' }, on: { click: () => App.Console.toggle() } }, icon('term', '')),
+      h('button', { class: 'rb', title: 'Remotes & Accounts', on: { click: () => App.Settings.open() } }, icon('user', '')),
+    ];
+  }
 
   // Commit tool window: two tabs, Stage (the changes list and commit box) and
   // Shelve (stashes). The active tab is remembered.
@@ -92,36 +112,7 @@
   }
 
   function paintRail() {
-    if (!S) return;
-    App.clear(S.rail);
-    for (const t of TOOLS) {
-      const badge = t.key === 'commit' && S.status ? S.status.staged.length + S.status.unstaged.length + S.status.conflicted.length : 0;
-      S.rail.appendChild(h('button', {
-        class: `rb ${S.tools[t.key] ? 'on' : ''}`, title: `${t.label} (toggle)`, 'aria-pressed': String(!!S.tools[t.key]), dataset: { tool: t.key },
-        on: { click: () => toggleTool(t.key) },
-      }, icon(t.icon, ''), badge ? h('span', { class: 'badge', text: badge > 99 ? '99+' : String(badge) }) : null));
-    }
-    S.rail.appendChild(h('div', { class: 'spacer' }));
-    const conflicts = S.status ? S.status.conflicted.length : 0;
-    S.rail.appendChild(h('button', { class: 'rb', title: 'Merge conflicts', on: { click: () => openMerge() } },
-      icon('merge', ''), conflicts ? h('span', { class: 'badge', text: String(conflicts) }) : null));
-    S.rail.appendChild(h('button', { class: `rb ${App.Console.isOpen() ? 'on' : ''}`, title: 'Console (Ctrl+`)', dataset: { tool: 'console' }, on: { click: () => App.Console.toggle() } }, icon('term', '')));
-    S.rail.appendChild(h('button', { class: 'rb', title: 'Remotes & Accounts', on: { click: () => App.Settings.open() } }, icon('user', '')));
-  }
-
-  function toggleTool(key) {
-    S.tools[key] = !S.tools[key];
-    store.set('tools', S.tools);
-    paintRail();
-    paintDock();
-  }
-
-  function paintDock() {
-    App.clear(S.dock);
-    const shown = TOOLS.filter((t) => S.tools[t.key]);
-    S.dock.classList.toggle('hidden', !shown.length);
-    S.dockSplit.classList.toggle('hidden', !shown.length);
-    shown.forEach((t) => S.dock.appendChild(S.panels[t.key].el));
+    if (S && S.dock) S.dock.paintRails();
   }
 
   // ---------- editor tabs ----------
@@ -134,6 +125,8 @@
 
   function paintTabs() {
     App.clear(S.tabBar);
+    S.empty.classList.toggle('hidden', S.tabs.length > 0);
+    S.tabBar.classList.toggle('hidden', !S.tabs.length);
     for (const t of S.tabs) {
       S.tabBar.appendChild(h('div', {
         class: `tab ${t.id === S.active ? 'on' : ''}`, role: 'tab', title: t.tip || t.title,
@@ -147,7 +140,7 @@
             { label: 'Close all', icon: 'x', action: () => S.tabs.filter((x) => !x.pinned).map((x) => x.id).forEach(closeTab) },
           ]),
         },
-      }, icon(t.icon || 'diff'), h('span', { class: S.preview === t.id ? 'ell' : 'ell', style: S.preview === t.id ? { fontStyle: 'italic' } : null, text: t.title }),
+      }, icon(t.icon || 'diff'), h('span', { class: 'ell', style: S.preview === t.id ? { fontStyle: 'italic' } : null, text: t.title }),
       t.pinned ? null : h('span', { class: 'x', title: 'Close', on: { click: (e) => { e.stopPropagation(); closeTab(t.id); } } }, icon('x'))));
     }
   }
@@ -158,18 +151,33 @@
     paintTabs();
   }
 
-  function closeTab(id) {
-    const i = S.tabs.findIndex((t) => t.id === id);
-    if (i < 0 || S.tabs[i].pinned) return;
-    const [t] = S.tabs.splice(i, 1);
+  // A file tab with edits still saving is saved first; if the save fails the
+  // tab stays open so the edits aren't lost.
+  async function closeTab(id) {
+    const t = S.tabs.find((x) => x.id === id);
+    if (!t || t.pinned) return;
+    if (t.dirty && t.dirty()) {
+      const screen = S;
+      await t.save();
+      if (S !== screen) return; // the screen went away while saving
+      if (t.dirty()) { activate(id); toast(`${t.title} has unsaved edits. Fix the error or reload from disk, then close it.`, 'err'); return; }
+    }
+    const i = S.tabs.indexOf(t);
+    if (i < 0) return;
+    S.tabs.splice(i, 1);
     t.el.remove();
     if (S.preview === id) S.preview = null;
-    if (S.active === id) activate((S.tabs[i] || S.tabs[i - 1] || S.tabs[0]).id); else paintTabs();
+    if (S.active === id) {
+      const next = S.tabs[i] || S.tabs[i - 1];
+      if (next) activate(next.id); else { S.active = null; paintTabs(); }
+    } else paintTabs();
   }
 
-  // Open (or focus) a tab. Single-click opens a "preview" tab that the next
-  // preview replaces; double-click or editing keeps it.
+  // Open (or focus) a tab in the Editor window (shown if hidden). Single-click
+  // opens a "preview" tab that the next preview replaces; double-click or
+  // editing keeps it.
   function openTab(id, factory, preview) {
+    S.dock.show('editor');
     const existing = S.tabs.find((t) => t.id === id);
     if (existing) {
       if (!preview && S.preview === id) S.preview = null;
@@ -177,7 +185,10 @@
       if (existing.refresh) existing.refresh();
       return existing;
     }
-    if (preview && S.preview) closeTab(S.preview);
+    if (preview && S.preview) {
+      const old = S.tabs.find((t) => t.id === S.preview);
+      if (old && !(old.dirty && old.dirty())) closeTab(S.preview); else S.preview = null;
+    }
     const made = factory();
     const t = { id, ...made };
     addTab(t);
@@ -226,10 +237,16 @@
   }
 
   function openFile(file, preview) {
-    openTab(`file:${file}`, () => {
-      const v = App.DiffView.openFileTab({ repo: S.repo, file });
-      return { title: v.title, icon: 'eye', el: v.el, refresh: v.refresh, tip: file };
-    }, preview);
+    const id = `file:${file}`;
+    const pin = () => { if (S && S.preview === id) { S.preview = null; paintTabs(); } };
+    openTab(id, () => App.Editor.create(S.repo, file, pin), preview);
+  }
+
+  function openBlame(file) {
+    openTab(`blame:${file}`, () => {
+      const v = App.DiffView.openFileTab({ repo: S.repo, file, annotate: true });
+      return { title: v.title, icon: v.icon, el: v.el, refresh: v.refresh, tip: `${file} (blame)` };
+    }, false);
   }
 
   function openMerge(file) {
@@ -332,7 +349,7 @@
         st.ahead ? h('span', { class: 'chip ok', text: `↑${st.ahead}` }) : null, st.behind ? h('span', { class: 'chip wa', text: `↓${st.behind}` }) : null, icon('down')),
       h('span', { class: 'sep' }),
       h('button', { class: 'btn gh', title: 'Fetch all remotes', on: { click: doFetch } }, icon('fetch'), 'Fetch'),
-      h('button', { class: 'btn gh', title: 'Pull (fast-forward only)', on: { click: (e) => pullMenu(e) } }, icon('pull'), 'Pull'),
+      h('button', { class: 'btn gh', title: 'Update project (pull, fast-forward only)', on: { click: (e) => pullMenu(e) } }, icon('pull'), 'Update'),
       h('button', { class: 'btn gh', title: 'Push…', on: { click: () => pushDialog(S.repo) } }, icon('push'), 'Push'),
       h('button', { class: 'btn gh', title: 'Shelve all changes', on: { click: () => App.Shelf.shelveDialog(S.repo) } }, icon('stash'), 'Shelve'),
       h('span', { class: 'spacer' }),
@@ -390,8 +407,8 @@
 
   function pullMenu(e) {
     contextMenu(e, [
-      { label: 'Pull (fast-forward only)', icon: 'pull', action: () => doPull(false) },
-      { label: 'Pull with rebase…', icon: 'branch', action: () => doPull(true) },
+      { label: 'Update (fast-forward only)', icon: 'pull', action: () => doPull(false) },
+      { label: 'Update with rebase…', icon: 'branch', action: () => doPull(true) },
     ]);
   }
 
@@ -403,7 +420,7 @@
       });
       if (!ok) return;
     }
-    const r = await run('Pulling…', () => api('pull', { repo: S.repo, rebase }));
+    const r = await run('Updating…', () => api('pull', { repo: S.repo, rebase }));
     if (r && r.ok === false && r.conflicts) { toast(`Pull stopped on ${r.conflicts} conflict(s).`, 'err'); openMerge(); }
     else if (r) toast(r.output || 'Pulled.');
     App.bus.emit('repo:changed');
@@ -449,7 +466,10 @@
 
   App.Repo = {
     render, refresh, pushDialog,
-    dispose() { if (S) { S.dispose(); S = null; } },
+    dispose() {
+      if (!S) return;
+      S.dispose(); S = null;
+    },
     current: () => (S ? S.repo : null),
   };
 })(window.App);

@@ -7,6 +7,7 @@ const CHANNELS = new Set([
   'status', 'diff', 'fileDiff', 'applyHunk', 'stage', 'unstage', 'discard', 'commit', 'lastCommitMessage',
   'trackedFiles', 'addToGitignore',
   'cleanPreview', 'clean', 'listFiles', 'readFile', 'showFile', 'blame',
+  'editor:read', 'editor:save',
   'graph', 'commitDetails', 'commitDiff', 'compareFiles', 'compareDiff', 'cherryPick', 'revert', 'reset',
   'refs', 'checkout', 'checkoutRemote', 'createBranch', 'deleteBranch', 'deleteRemoteBranch', 'renameBranch',
   'merge', 'rebase', 'createTag', 'deleteTag', 'pushTag',
@@ -28,6 +29,12 @@ contextBridge.exposeInMainWorld('agm', {
   },
   // Title bar buttons follow the theme: { color: '#rrggbb', symbolColor: '#rrggbb' }.
   setTitleBar: (colors) => ipcRenderer.send('window:titlebar', colors),
+  // Quit waits for the editor: main asks for a flush, the renderer answers with quit().
+  editor: {
+    setDirty: (dirty) => ipcRenderer.send('editor:dirty', !!dirty),
+    onFlush: (fn) => ipcRenderer.on('editor:flush', () => fn()),
+    quit: () => ipcRenderer.send('editor:quit'),
+  },
   term: {
     write: (id, data) => ipcRenderer.send('term:write', { id, data }),
     resize: (id, cols, rows) => ipcRenderer.send('term:resize', { id, cols, rows }),

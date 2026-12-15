@@ -33,7 +33,15 @@
       h('span', { class: 'mu2', text: 'F5 refresh · Ctrl+` console' }));
   }
 
-  function goHome() {
+  // Leaving a repository saves the editor first. A failed save keeps the screen,
+  // so the edits stay reachable (Reload / copy).
+  async function leaveRepo() {
+    if (!App.Repo.current() || !App.Editor.dirty()) return true;
+    try { await App.Editor.flush(); return true; } catch (e) { App.toast(e.message, 'err'); return false; }
+  }
+
+  async function goHome() {
+    if (!await leaveRepo()) return;
     App.Repo.dispose();
     App.state.repo = null;
     App.state.screen = 'home';
@@ -44,7 +52,9 @@
     App.bus.emit('screen', 'home');
   }
 
-  function openRepo(path, opts) {
+  async function openRepo(path, opts) {
+    if (!await leaveRepo()) return;
+    App.Repo.dispose();
     App.state.repo = path;
     App.state.screen = 'repo';
     store.set('lastRepo', path);

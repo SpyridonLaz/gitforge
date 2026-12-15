@@ -93,13 +93,13 @@
           list.appendChild(h('div', {
             class: `r ${selPath === f.path ? 'sel' : ''}`, style: { paddingLeft: `${22 + depth * 14}px` }, title: f.path,
             on: {
-              click: () => { selPath = f.path; paint(); openFile(f.path, m, true); },
-              dblclick: () => openFile(f.path, m, false),
+              click: () => { selPath = f.path; paint(); ctx.openFile(f.path, true); },
+              dblclick: () => ctx.openFile(f.path, false),
               contextmenu: (e) => contextMenu(e, [
                 { label: 'Open', icon: 'eye', action: () => ctx.openFile(f.path) },
                 m ? { label: 'Show differences', icon: 'diff', action: () => openFile(f.path, m, false) } : null,
                 { label: 'Show history', icon: 'clock', action: () => App.bus.emit('log:file', f.path) },
-                { label: 'Annotate (blame)', icon: 'list', action: () => ctx.openFile(f.path) },
+                { label: 'Annotate (blame)', icon: 'list', action: () => ctx.openBlame(f.path) },
                 { label: 'Copy path', icon: 'list', action: () => navigator.clipboard.writeText(f.path).catch(() => {}) },
                 '-',
                 { label: 'Add to .gitignore', icon: 'x', action: () => App.GitOps.ignore(repo, [f.path]) },
