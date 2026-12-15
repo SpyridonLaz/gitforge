@@ -1,5 +1,6 @@
 {
   "name": "GitForge",
+  "color": "#283552",
   "tagline": "JetBrains-style git manager for your Projects workspace",
   "description": "GitForge is a desktop git manager for every project in your Projects workspace, laid out like the JetBrains git tool. Each project's code and .agentic changes are shown side by side and committed separately.\n\nA built-in console (PowerShell, Command Prompt or Git Bash) runs Claude Code or plain git next to the GUI, and git work done there refreshes the app's views automatically. Every destructive action asks first and says whether it can be undone.",
   "features": [

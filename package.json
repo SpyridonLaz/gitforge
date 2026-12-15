@@ -22,7 +22,7 @@
     ],
     "asarUnpack": ["node_modules/node-pty/**"],
     "npmRebuild": false,
-    "win": { "target": "portable", "signAndEditExecutable": false },
+    "win": { "target": "portable", "icon": "src/assets/icon.ico" },
     "portable": { "artifactName": "GitForge-${version}-portable.exe" }
   },
   "author": "",
