@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" fill="white" stroke-linecap="round" stroke-linejoin="round">
+  <title>GitForge - Midnight Merge</title>
+  <defs>
+    <linearGradient id="background" x2=".4" y2="1">
+      <stop stop-color="#283552"/>
+      <stop offset="1" stop-color="#091224"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="23" fill="url(#background)"/>
+  <path d="M50 78V52Q50 40 29 26M50 52Q50 40 71 26" fill="none" stroke="white" stroke-width="10"/>
+  <circle cx="50" cy="78" r="9" fill="white"/>
+  <circle cx="29" cy="26" r="9" fill="white"/>
+  <circle cx="71" cy="26" r="9" fill="#ff9348"/>
+</svg>
