@@ -1,6 +1,6 @@
 {
   "name": "agentic-git-manager",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "IntelliJ-style Git tool window for every project under the Projects/ workspace, with code and .agentic/ shown side by side.",
   "main": "src/main.js",
   "scripts": {
