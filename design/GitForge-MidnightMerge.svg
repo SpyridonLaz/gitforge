@@ -2,8 +2,8 @@
   <title>GitForge - Midnight Merge</title>
   <defs>
     <linearGradient id="background" x2=".4" y2="1">
-      <stop stop-color="#283552"/>
-      <stop offset="1" stop-color="#091224"/>
+      <stop stop-color="#4a5f86"/>
+      <stop offset="1" stop-color="#18223a"/>
     </linearGradient>
   </defs>
   <rect width="100" height="100" rx="23" fill="url(#background)"/>
