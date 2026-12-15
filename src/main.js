@@ -196,8 +196,8 @@ function registerIpc() {
   handle('graph', (p) => G.graph(R(p), { limit: p.limit, all: p.all !== false, file: p.file || null }));
   handle('commitDetails', (p) => G.commitDetails(R(p), p.hash));
   handle('commitDiff', (p) => G.commitDiff(R(p), p.hash, p.file));
-  handle('compareFiles', (p) => G.compareFiles(R(p), p.rev, p.against || 'HEAD'));
-  handle('compareDiff', (p) => G.compareDiff(R(p), p.rev, p.against || 'HEAD', p.file, p.orig || null));
+  handle('compareFiles', (p) => G.compareFiles(R(p), p.rev, p.against === null ? null : p.against || 'HEAD'));
+  handle('compareDiff', (p) => G.compareDiff(R(p), p.rev, p.against === null ? null : p.against || 'HEAD', p.file, p.orig || null));
   handle('cherryPick', (p) => G.cherryPick(R(p), p.hash));
   handle('revert', (p) => G.revert(R(p), p.hash));
   handle('reset', (p) => G.reset(R(p), p.hash, p.mode));
@@ -211,7 +211,10 @@ function registerIpc() {
   handle('deleteRemoteBranch', (p) => G.deleteRemoteBranch(R(p), p.remote, p.branch));
   handle('renameBranch', (p) => G.renameBranch(R(p), p.from, p.to));
   handle('merge', (p) => G.merge(R(p), p.ref, { noFf: !!p.noFf, squash: !!p.squash }));
-  handle('rebase', (p) => G.rebase(R(p), p.onto));
+  handle('rebase', (p) => G.rebase(R(p), p.onto, p.branch || null));
+  handle('setUpstream', (p) => G.setUpstream(R(p), p.branch, p.upstream || null));
+  handle('updateBranch', (p) => G.updateBranch(R(p), p.branch));
+  handle('addWorktree', (p) => G.addWorktree(R(p), assertInWorkspace(p.dir), p.ref, { newBranch: p.newBranch || null }));
   handle('createTag', (p) => G.createTag(R(p), p.name, { target: p.target || null, message: p.message || '' }));
   handle('deleteTag', (p) => G.deleteTag(R(p), p.name));
   handle('pushTag', (p) => G.pushTag(R(p), p.remote, p.name));

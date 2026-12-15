@@ -197,41 +197,48 @@
     return t;
   }
 
-  // Tab listing the files that differ between a commit (any branch) and HEAD.
-  function openCompare(commit) {
-    const short = commit.shortHash || String(commit.hash).slice(0, 7);
-    openTab(`compare:${commit.hash}`, () => {
+  // Tab listing the files that differ between two revisions.
+  // Accepts a commit ({ hash, shortHash, subject }) or { rev, against, label, subject }.
+  // `against` defaults to HEAD; null means the working tree.
+  function openCompare(spec) {
+    const rev = spec.rev || spec.hash;
+    const against = spec.against === undefined ? 'HEAD' : spec.against;
+    const short = spec.label || spec.shortHash || (/^[0-9a-f]{40}$/i.test(String(rev)) ? String(rev).slice(0, 7) : String(rev));
+    const other = against === null ? 'Working tree' : against;
+    const title = `${short} ↔ ${other}`;
+    openTab(`compare:${rev}:${against === null ? '<wt>' : against}`, () => {
       const list = h('div', { class: 'scroll' });
       const info = h('span', { class: 'mu sm' });
       const el = h('div', { class: 'col grow' },
-        h('div', { class: 'toolbar' }, h('span', { class: 'chip ac', text: `${short} ↔ HEAD` }),
-          h('span', { class: 'ell', text: commit.subject || '' }), h('span', { class: 'spacer' }), info,
+        h('div', { class: 'toolbar' }, h('span', { class: 'chip ac', text: title }),
+          h('span', { class: 'ell', text: spec.subject || '' }), h('span', { class: 'spacer' }), info,
           h('button', { class: 'btn xs gh sq', title: 'Refresh', on: { click: () => refreshCompare() } }, icon('fetch'))),
         list);
       async function refreshCompare() {
         let files;
-        try { files = await api('compareFiles', { repo: S.repo, rev: commit.hash, against: 'HEAD' }); } catch (e) { App.clear(list).appendChild(h('div', { class: 'empty erx', text: e.message })); return; }
+        try { files = await api('compareFiles', { repo: S.repo, rev, against }); } catch (e) { App.clear(list).appendChild(h('div', { class: 'empty erx', text: e.message })); return; }
         App.clear(list);
         info.textContent = `${files.length} file${files.length === 1 ? '' : 's'} differ`;
-        if (!files.length) { list.appendChild(h('div', { class: 'empty', text: `No differences: ${short} and HEAD have the same files.` })); return; }
+        if (!files.length) { list.appendChild(h('div', { class: 'empty', text: `No differences: ${short} and ${other} have the same files.` })); return; }
         for (const f of files) {
           const name = f.path.split('/').pop();
           const dir = f.path.slice(0, f.path.length - name.length).replace(/\/$/, '');
           list.appendChild(h('div', {
             class: 'r', title: f.orig ? `${f.orig} → ${f.path}` : f.path,
-            on: { click: () => openDiff({ file: f.path, orig: f.orig, source: 'compare', hash: commit.hash, preview: true }) },
+            on: { click: () => openDiff({ file: f.path, orig: f.orig, source: 'compare', hash: rev, against, preview: true }) },
           }, h('span', { class: `st st-${f.status}`, text: f.status }), h('span', { class: 'nm', text: name }), dir ? h('span', { class: 'mu sm ell', text: dir }) : null));
         }
       }
       refreshCompare();
-      return { title: `${short} ↔ HEAD`, icon: 'commit', el, refresh: refreshCompare, tip: `Compare ${short} with HEAD` };
+      return { title, icon: 'commit', el, refresh: refreshCompare, tip: `Compare ${short} with ${other}` };
     }, false);
   }
 
-  function openDiff({ file, source, hash, ref, orig, preview }) {
-    const id = `diff:${source}:${hash || ref || ''}:${file}`;
+  function openDiff({ file, source, hash, ref, orig, preview, against }) {
+    const ag = against === undefined ? 'HEAD' : against;
+    const id = `diff:${source}:${hash || ref || ''}${source === 'compare' ? ':' + (ag === null ? '<wt>' : ag) : ''}:${file}`;
     openTab(id, () => {
-      const v = App.DiffView.openDiffTab({ repo: S.repo, file, source, hash, ref, orig });
+      const v = App.DiffView.openDiffTab({ repo: S.repo, file, source, hash, ref, orig, against: ag });
       return { title: v.title, icon: v.icon, el: v.el, refresh: v.refresh, tip: `${file} (${source})` };
     }, preview);
   }

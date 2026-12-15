@@ -93,8 +93,10 @@
 
   // ---------- editor tab for one file ----------
   // source: 'working' | 'staged' | 'untracked' | 'commit' | 'stash' | 'compare'
-  // ('compare' = revision `hash` vs HEAD; `orig` is the old name of a rename)
-  function openDiffTab({ repo, file, source, hash, ref, orig, title }) {
+  // ('compare' = revision `hash` vs `against`: a ref, 'HEAD' by default, or null = the working tree;
+  // `orig` is the old name of a rename)
+  function openDiffTab({ repo, file, source, hash, ref, orig, title, against = 'HEAD' }) {
+    const revLabel = (r) => (/^[0-9a-f]{40}$/i.test(String(r)) ? String(r).slice(0, 7) : String(r || ''));
     let mode = store.get('diffMode', 'sbs');
     let whole = false;
     const body = h('div', { class: 'scroll' });
@@ -115,7 +117,7 @@
     const el = h('div', { class: 'col grow' }, toolbar, body);
 
     function sourceLabel() {
-      return { working: 'Working tree', staged: 'Staged', untracked: 'New file', commit: `Commit ${String(hash || '').slice(0, 7)}`, compare: `${String(hash || '').slice(0, 7)} ↔ HEAD`, stash: ref }[source] || source;
+      return { working: 'Working tree', staged: 'Staged', untracked: 'New file', commit: `Commit ${String(hash || '').slice(0, 7)}`, compare: `${revLabel(hash)} ↔ ${against === null ? 'Working tree' : revLabel(against)}`, stash: ref }[source] || source;
     }
     function setMode(m) { mode = m; store.set('diffMode', m); refresh(); }
     function jump(dir) {
@@ -128,7 +130,7 @@
 
     async function load() {
       if (source === 'commit') return api('commitDiff', { repo, hash, file });
-      if (source === 'compare') return api('compareDiff', { repo, rev: hash, against: 'HEAD', file, orig: orig || null });
+      if (source === 'compare') return api('compareDiff', { repo, rev: hash, against, file, orig: orig || null });
       if (source === 'stash') return api('stashDiff', { repo, ref, file });
       if (source === 'untracked') return api('diff', { repo, file, untracked: true });
       return api('fileDiff', { repo, file, staged: source === 'staged', context: whole ? 100000 : 3 });

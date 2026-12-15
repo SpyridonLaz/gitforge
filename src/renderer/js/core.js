@@ -222,28 +222,53 @@ window.App = window.App || {};
   }
 
   // ---------- context menu ----------
+  // Items: { label, icon, hint, danger, disabled, action } | '-' | null, or
+  // { label, items: [...] } for a submenu that opens on hover.
   let openMenu = null;
-  function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
-  function contextMenu(e, items) {
-    e.preventDefault(); e.stopPropagation();
-    closeMenu();
+  let openSubs = [];
+  function closeSubs(from = 0) { openSubs.splice(from).forEach((m) => m.remove()); }
+  function closeMenu() { closeSubs(); if (openMenu) { openMenu.remove(); openMenu = null; } }
+  function buildMenu(items, level) {
     const m = h('div', { class: 'menu', role: 'menu' });
     for (const it of items) {
       if (!it) continue;
       if (it === '-') { m.appendChild(h('div', { class: 'msep' })); continue; }
-      m.appendChild(h('div', {
-        class: `mi ${it.danger ? 'dn' : ''} ${it.disabled ? 'dis' : ''}`, role: 'menuitem',
-        on: { click: () => { closeMenu(); it.action(); } },
-      }, it.icon ? icon(it.icon) : h('span', { style: { width: '14px' } }), h('span', { text: it.label }),
-      it.hint ? h('span', { class: 'kbd', style: { marginLeft: 'auto' }, text: it.hint }) : null));
+      const sub = Array.isArray(it.items);
+      const row = h('div', {
+        class: `mi ${it.danger ? 'dn' : ''} ${it.disabled ? 'dis' : ''} ${sub ? 'has-sub' : ''}`, role: 'menuitem',
+        'aria-haspopup': sub ? 'menu' : null,
+        on: {
+          click: () => { if (sub) return; closeMenu(); it.action(); },
+          mouseenter: () => {
+            closeSubs(level);
+            if (!sub || it.disabled) return;
+            const sm = buildMenu(it.items, level + 1);
+            document.body.appendChild(sm);
+            const rr = row.getBoundingClientRect(), r = sm.getBoundingClientRect();
+            const right = rr.right + r.width + 4 <= innerWidth;
+            sm.style.left = (right ? rr.right - 2 : Math.max(4, rr.left - r.width + 2)) + 'px';
+            sm.style.top = Math.max(4, Math.min(rr.top - 5, innerHeight - r.height - 4)) + 'px';
+            openSubs.push(sm);
+          },
+        },
+      }, it.icon ? icon(it.icon) : h('span', { style: { width: '14px', flex: 'none' } }), h('span', { text: it.label }),
+      it.hint ? h('span', { class: 'mhint', text: it.hint }) : null,
+      sub ? h('span', { class: 'msub' }, icon('chev')) : null);
+      m.appendChild(row);
     }
+    return m;
+  }
+  function contextMenu(e, items) {
+    e.preventDefault(); e.stopPropagation();
+    closeMenu();
+    const m = buildMenu(items, 0);
     document.body.appendChild(m);
     const r = m.getBoundingClientRect();
-    m.style.left = Math.min(e.clientX, innerWidth - r.width - 4) + 'px';
-    m.style.top = Math.min(e.clientY, innerHeight - r.height - 4) + 'px';
+    m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - r.width - 4)) + 'px';
+    m.style.top = Math.max(4, Math.min(e.clientY, innerHeight - r.height - 4)) + 'px';
     openMenu = m;
   }
-  document.addEventListener('mousedown', (e) => { if (openMenu && !openMenu.contains(e.target)) closeMenu(); }, true);
+  document.addEventListener('mousedown', (e) => { if (openMenu && !openMenu.contains(e.target) && !openSubs.some((m) => m.contains(e.target))) closeMenu(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
   window.addEventListener('blur', closeMenu);
 

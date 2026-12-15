@@ -8,10 +8,17 @@
     const repo = ctx.repo;
     let data = null, refsData = null, limit = 400, fileFilter = null, query = '';
     let selHash = null;
+    let selRef = null; // { kind, name } of the highlighted branch row (F2 renames it)
     const openFolders = new Set(store.get(`refsOpen:${repo}`, ['local', 'remote', 'tag']));
 
     // ---- layout ----
-    const refsList = h('div', { class: 'scroll' });
+    const refsList = h('div', { class: 'scroll', tabindex: '0' });
+    refsList.addEventListener('keydown', (e) => {
+      if (e.key !== 'F2' || !selRef || selRef.kind !== 'local') return;
+      if (!refsList.querySelector(`[data-ref="${CSS.escape(`local:${selRef.name}`)}"]`)) return; // hidden by the filter or gone
+      e.preventDefault();
+      renameBranch(selRef.name);
+    });
     const refsSearch = h('input', { class: 'in', placeholder: 'Filter branches', spellcheck: 'false', style: { height: '24px', width: '100%' } });
     refsSearch.addEventListener('input', paintRefs);
     const refsPane = h('section', { class: 'pane br refs-pane' },
@@ -68,9 +75,9 @@
       if (!refsData) return;
       const q = refsSearch.value.trim().toLowerCase();
       const match = (n) => !q || n.toLowerCase().includes(q);
-      const folder = (id, label, count, kids) => {
+      const folder = (id, label, count, kids, menu) => {
         const isOpen = q ? true : openFolders.has(id);
-        refsList.appendChild(h('div', { class: 'grp', on: { click: () => { if (openFolders.has(id)) openFolders.delete(id); else openFolders.add(id); store.set(`refsOpen:${repo}`, [...openFolders]); paintRefs(); } } },
+        refsList.appendChild(h('div', { class: 'grp', on: { click: () => { if (openFolders.has(id)) openFolders.delete(id); else openFolders.add(id); store.set(`refsOpen:${repo}`, [...openFolders]); paintRefs(); }, contextmenu: menu || null } },
           h('span', { class: 'tw' }, icon(isOpen ? 'down' : 'chev')), h('span', { text: `${label} · ${count}` })));
         if (isOpen) kids();
       };
@@ -78,18 +85,30 @@
       const locals = refsData.locals.filter((b) => match(b.name));
       folder('local', 'Local', locals.length, () => tree(locals, 'local', 1));
       const byRemote = new Map();
+      // remotes without any fetched branch still get a row (so they can be fetched/edited)
+      (refsData.remoteNames || []).forEach((n) => { if (!q) byRemote.set(n, []); });
       refsData.remotes.filter((b) => match(b.name)).forEach((b) => { if (!byRemote.has(b.remote)) byRemote.set(b.remote, []); byRemote.get(b.remote).push(b); });
       folder('remote', 'Remote', refsData.remotes.length, () => {
         for (const [remote, list] of byRemote) {
           const id = `remote:${remote}`;
           const isOpen = q ? true : openFolders.has(id);
-          refsList.appendChild(h('div', { class: 'r', style: { paddingLeft: '14px' }, on: { click: () => { if (openFolders.has(id)) openFolders.delete(id); else openFolders.add(id); store.set(`refsOpen:${repo}`, [...openFolders]); paintRefs(); } } },
+          refsList.appendChild(h('div', { class: 'r', style: { paddingLeft: '14px' }, on: { click: () => { if (openFolders.has(id)) openFolders.delete(id); else openFolders.add(id); store.set(`refsOpen:${repo}`, [...openFolders]); paintRefs(); }, contextmenu: (e) => remoteMenu(e, remote) } },
             h('span', { class: 'tw' }, icon(isOpen ? 'down' : 'chev')), icon('remote'), h('span', { class: 'nm b', text: remote })));
           if (isOpen) tree(list.map((b) => ({ ...b, short: b.branch })), 'remote', 2);
         }
-      });
+      }, remoteGroupMenu);
       const tags = refsData.tags.filter((t) => match(t.name));
       folder('tag', 'Tags', tags.length, () => tags.forEach((t) => refsList.appendChild(refRow('tag', t, t.name, 1))));
+      markSelRef();
+    }
+
+    function markSelRef() {
+      refsList.querySelectorAll('.r.sel').forEach((x) => x.classList.remove('sel'));
+      if (!selRef) return;
+      const list = selRef.kind === 'local' ? refsData.locals : selRef.kind === 'remote' ? refsData.remotes : refsData.tags;
+      if (!list.some((x) => x.name === selRef.name)) { selRef = null; return; } // renamed or deleted
+      const r = refsList.querySelector(`[data-ref="${CSS.escape(`${selRef.kind}:${selRef.name}`)}"]`);
+      if (r) r.classList.add('sel');
     }
 
     function tree(branches, kind, depth) {
@@ -121,8 +140,9 @@
       const cur = kind === 'local' && b.current;
       return h('div', {
         class: 'r', style: { paddingLeft: `${depth * 14 + 12}px` }, title: `${b.name}${b.upstream ? ' → ' + b.upstream : ''}\n${b.subject || ''}`,
+        dataset: { ref: `${kind}:${b.name}` },
         on: {
-          click: () => selectRef(b),
+          click: () => { selRef = { kind, name: b.name }; markSelRef(); selectRef(b); },
           dblclick: () => { if (kind === 'local' && !cur) checkout(b.name); },
           contextmenu: (e) => refMenu(e, kind, b),
         },
@@ -141,34 +161,108 @@
     }
 
     function refMenu(e, kind, b) {
+      selRef = { kind, name: b.name };
+      markSelRef();
       const current = refsData.current;
+      const other = !(kind === 'local' && b.current);
+      const cur = current || 'HEAD';
+      const noCur = !current; // detached HEAD: items that act on the current branch are disabled
+      const name = b.name;
+      const hasUp = kind === 'local' && !!b.upstream && !b.gone;
+      const showDiffWT = { label: 'Show Diff with Working Tree', icon: 'diff', action: () => ctx.openCompare({ rev: name, against: null, label: name }) };
+      const worktree = { label: `New Worktree from '${name}'…`, icon: 'folder', action: () => newWorktree(kind, b) };
       if (kind === 'local') {
-        contextMenu(e, [
-          { label: 'Checkout', icon: 'check', disabled: b.current, action: () => checkout(b.name) },
-          { label: `New branch from ${b.name}…`, icon: 'plus', action: () => newBranch(b.name) },
-          '-',
-          { label: `Merge ${b.name} into ${current}…`, icon: 'merge', disabled: b.current || !current, action: () => mergeRef(b.name) },
-          { label: `Rebase ${current} onto ${b.name}…`, icon: 'branch', disabled: b.current || !current, action: () => rebaseOnto(b.name) },
-          '-',
-          { label: 'Push…', icon: 'push', action: () => App.Repo.pushDialog(repo, b.name) },
-          { label: 'Rename…', icon: 'list', action: () => renameBranch(b.name) },
-          { label: 'Delete…', icon: 'trash', danger: true, disabled: b.current, action: () => deleteBranch(b) },
-        ]);
+        const trackItems = [
+          { label: 'None', icon: !b.upstream ? 'check' : null, disabled: !b.upstream, action: () => setUpstream(b, null) },
+          ...(refsData.remotes.length ? ['-'] : []),
+          ...refsData.remotes.map((r) => ({ label: r.name, icon: r.name === b.upstream ? 'check' : null, disabled: r.name === b.upstream, action: () => setUpstream(b, r.name) })),
+        ];
+        const tracked = { label: b.upstream ? `Tracked Branch '${b.upstream}'` : 'Tracked Branch', icon: 'remote', items: trackItems };
+        const update = { label: 'Update', icon: 'pull', disabled: !hasUp, action: () => updateBranch(b) };
+        const push = { label: 'Push…', icon: 'push', action: () => App.Repo.pushDialog(repo, name) };
+        const rename = { label: 'Rename…', icon: 'list', hint: 'F2', action: () => renameBranch(name) };
+        if (!other) {
+          contextMenu(e, [
+            { label: `New Branch from '${name}'…`, icon: 'plus', action: () => newBranch(name) },
+            showDiffWT, worktree, '-', update, push, '-', tracked, rename,
+          ]);
+        } else {
+          contextMenu(e, [
+            { label: 'Checkout', icon: 'check', action: () => checkout(name) },
+            { label: `New Branch from '${name}'…`, icon: 'plus', action: () => newBranch(name) },
+            { label: `Checkout and Rebase onto '${cur}'`, icon: 'branch', disabled: noCur, action: () => checkoutRebase(name) },
+            { label: 'Checkout and Update', icon: 'pull', disabled: !hasUp, action: () => checkoutUpdate(b) },
+            '-',
+            { label: `Compare with '${cur}'`, icon: 'diff', action: () => ctx.openCompare({ rev: cur, against: name, label: cur }) },
+            showDiffWT,
+            '-',
+            { label: `Rebase '${cur}' onto '${name}'`, icon: 'branch', disabled: noCur, action: () => rebaseOnto(name) },
+            { label: `Merge '${name}' into '${cur}'`, icon: 'merge', disabled: noCur, action: () => mergeRef(name) },
+            '-', worktree, '-', update, push, '-', tracked, rename,
+            { label: 'Delete', icon: 'trash', danger: true, action: () => deleteBranch(b) },
+          ]);
+        }
       } else if (kind === 'remote') {
         contextMenu(e, [
-          { label: 'Checkout as new local branch…', icon: 'check', action: () => checkoutRemote(b) },
-          { label: `Merge ${b.name} into ${current}…`, icon: 'merge', action: () => mergeRef(b.name) },
-          { label: `Rebase ${current} onto ${b.name}…`, icon: 'branch', action: () => rebaseOnto(b.name) },
+          { label: 'Checkout', icon: 'check', action: () => checkoutRemote(b) },
+          { label: `New Branch from '${name}'…`, icon: 'plus', action: () => newBranch(name) },
+          { label: `Checkout and Rebase onto '${cur}'`, icon: 'branch', disabled: noCur, action: () => checkoutRemoteRebase(b) },
           '-',
-          { label: `Delete ${b.branch} on ${b.remote}…`, icon: 'trash', danger: true, action: () => deleteRemote(b) },
+          { label: `Compare with '${cur}'`, icon: 'diff', action: () => ctx.openCompare({ rev: cur, against: name, label: cur }) },
+          showDiffWT,
+          '-',
+          { label: `Rebase '${cur}' onto '${name}'`, icon: 'branch', disabled: noCur, action: () => rebaseOnto(name) },
+          { label: `Merge '${name}' into '${cur}'`, icon: 'merge', disabled: noCur, action: () => mergeRef(name) },
+          { label: `Pull into '${cur}'…`, icon: 'pull', disabled: noCur, action: () => pullInto(b) },
+          '-', worktree, '-',
+          { label: 'Delete', icon: 'trash', danger: true, action: () => deleteRemote(b) },
         ]);
       } else {
         contextMenu(e, [
-          { label: 'Checkout (detached)', icon: 'check', action: () => checkout(b.name) },
-          { label: 'Push tag…', icon: 'push', action: () => pushTag(b.name) },
-          { label: 'Delete tag…', icon: 'trash', danger: true, action: () => deleteTag(b.name) },
+          { label: 'Checkout (detached)', icon: 'check', action: () => checkout(name) },
+          { label: `New Branch from '${name}'…`, icon: 'plus', action: () => newBranch(name) },
+          showDiffWT,
+          '-',
+          { label: 'Push tag…', icon: 'push', action: () => pushTag(name) },
+          { label: 'Delete tag…', icon: 'trash', danger: true, action: () => deleteTag(name) },
         ]);
       }
+    }
+
+    // "Remote" group (as in IntelliJ): Manage Remotes…, plus Fetch All / Add Remote…
+    function remoteGroupMenu(e) {
+      contextMenu(e, [
+        { label: 'Manage Remotes…', icon: 'gear', action: () => App.Settings.open('remotes') },
+        '-',
+        { label: 'Fetch All', icon: 'fetch', action: () => fetchRemote(null) },
+        { label: 'Add Remote…', icon: 'plus', action: () => remoteAction('addRemoteDialog', null) },
+      ]);
+    }
+    // One remote (e.g. "origin"): Edit Remote…, Remove Remote…, plus Fetch / Rename…
+    function remoteMenu(e, remote) {
+      contextMenu(e, [
+        { label: 'Edit Remote…', icon: 'gear', action: () => remoteAction('editUrl', remote) },
+        { label: 'Remove Remote…', icon: 'trash', danger: true, action: () => remoteAction('removeRemote', remote) },
+        '-',
+        { label: `Fetch '${remote}'`, icon: 'fetch', action: () => fetchRemote(remote) },
+        { label: 'Rename…', icon: 'list', action: () => remoteAction('renameRemote', remote) },
+      ]);
+    }
+    async function fetchRemote(remote) {
+      const r = await run(remote ? `Fetching ${remote}…` : 'Fetching all remotes…', () => api('fetch', { repo, remote }), { okMsg: 'Fetched.' });
+      if (r !== undefined) App.bus.emit('repo:changed');
+    }
+    async function remoteAction(fn, remote) {
+      let list;
+      try { list = await api('remotes', { repo }); } catch (err) { toast(err.message, 'err'); return; }
+      let changed;
+      if (fn === 'addRemoteDialog') changed = await App.Settings.addRemoteDialog(repo, list);
+      else {
+        const r = list.find((x) => x.name === remote);
+        if (!r) { toast(`Remote ${remote} no longer exists.`, 'err'); App.bus.emit('repo:changed'); return; }
+        changed = await App.Settings[fn](repo, r);
+      }
+      if (changed) App.bus.emit('repo:changed');
     }
 
     // ---- graph rows ----
@@ -182,15 +276,24 @@
         if (seg.from > 15 || seg.to > 15) continue;
         const x1 = x(seg.from), y1 = y(seg.fromY), x2 = x(seg.to), y2 = y(seg.toY);
         const d = x1 === x2 ? `M${x1} ${y1}V${y2}` : `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}`;
-        const p = svg('path', { d, fill: 'none', 'stroke-width': '2' });
+        const p = svg('path', { d, fill: 'none', 'stroke-width': '2', 'stroke-linecap': 'round' });
         p.setAttribute('style', `stroke:${laneColor(seg.color)}`);
         s.appendChild(p);
       }
       if (row.col <= 15) {
-        const cx = x(row.col);
-        const r = svg('rect', { x: cx - 4, y: ROW / 2 - 4, width: 8, height: 8, 'stroke-width': '2' });
-        r.setAttribute('style', row.merge ? `fill:var(--bg);stroke:${laneColor(row.color)}` : `fill:${laneColor(row.color)};stroke:${laneColor(row.color)}`);
-        s.appendChild(r);
+        const cx = x(row.col), cy = ROW / 2, col = laneColor(row.color);
+        // soft halo in the panel colour keeps the lines from touching the node
+        const halo = svg('circle', { cx, cy, r: 6.5 });
+        halo.setAttribute('style', 'fill:var(--p1);stroke:none');
+        s.appendChild(halo);
+        const ring = svg('circle', { cx, cy, r: 4.5, 'stroke-width': '2' });
+        ring.setAttribute('style', row.merge ? `fill:var(--p1);stroke:${col}` : `fill:${col};stroke:${col}`);
+        s.appendChild(ring);
+        if (row.merge) {
+          const dot = svg('circle', { cx, cy, r: 1.6 });
+          dot.setAttribute('style', `fill:${col};stroke:none`);
+          s.appendChild(dot);
+        }
       }
       return s;
     }
@@ -323,7 +426,9 @@
       const v = await form({ title: `Rename ${name}`, fields: [{ key: 'to', label: 'New name', value: name }], ok: 'Rename' });
       if (!v || !v.to.trim() || v.to.trim() === name) return;
       const r = await run('Renaming…', () => api('renameBranch', { repo, from: name, to: v.to.trim() }), { okMsg: 'Branch renamed.' });
-      if (r !== undefined) App.bus.emit('repo:changed');
+      if (r === undefined) return;
+      if (selRef && selRef.kind === 'local' && selRef.name === name) selRef.name = v.to.trim();
+      App.bus.emit('repo:changed');
     }
     async function deleteBranch(b) {
       const unmerged = b.ahead > 0 || !b.upstream;
@@ -377,6 +482,72 @@
       if (!ok) return;
       const r = await run('Rebasing…', () => api('rebase', { repo, onto: name }));
       after(r, 'Rebase');
+    }
+    async function setUpstream(b, upstream) {
+      const r = await run('Updating tracked branch…', () => api('setUpstream', { repo, branch: b.name, upstream }),
+        { okMsg: upstream ? `${b.name} now tracks ${upstream}.` : `${b.name} no longer tracks a branch.` });
+      if (r !== undefined) App.bus.emit('repo:changed');
+    }
+    async function updateBranch(b) {
+      const r = await run(`Updating ${b.name}…`, () => api('updateBranch', { repo, branch: b.name }), { okMsg: (x) => (x && x.ok ? `${b.name} is up to date with ${b.upstream}.` : null) });
+      after(r, 'Update');
+      return r;
+    }
+    async function checkoutUpdate(b) {
+      const r = await run(`Checking out ${b.name}…`, () => api('checkout', { repo, branch: b.name }));
+      if (r === undefined) return;
+      App.bus.emit('repo:changed');
+      await updateBranch(b);
+    }
+    async function confirmRebase(branch, onto) {
+      return confirmDestructive({
+        title: `Rebase ${branch} onto ${onto}?`,
+        message: `${branch} is checked out and its commits are rewritten on top of ${onto}. Already-pushed commits will need a force push.`,
+        affects: [branch], reversible: 'git reflog keeps the old commits; "git rebase --abort" works while it is in progress.', okLabel: 'Checkout and Rebase',
+      });
+    }
+    async function checkoutRebase(name) {
+      const onto = refsData.current;
+      if (!(await confirmRebase(name, onto))) return;
+      const r = await run('Rebasing…', () => api('rebase', { repo, onto, branch: name }), { okMsg: (x) => (x && x.ok ? `Rebased ${name} onto ${onto}.` : null) });
+      after(r, 'Rebase');
+    }
+    async function checkoutRemoteRebase(b) {
+      const onto = refsData.current;
+      const v = await form({ title: `Checkout ${b.name} and rebase onto ${onto}`, fields: [{ key: 'name', label: 'Local branch', value: b.branch }], ok: 'Continue' });
+      if (!v || !v.name.trim()) return;
+      const local = v.name.trim();
+      if (!(await confirmRebase(local, onto))) return;
+      const c = await run('Checking out…', () => api('checkoutRemote', { repo, remoteBranch: b.name, localName: local }));
+      if (c === undefined) return;
+      const r = await run('Rebasing…', () => api('rebase', { repo, onto }), { okMsg: (x) => (x && x.ok ? `Rebased ${local} onto ${onto}.` : null) });
+      after(r, 'Rebase');
+    }
+    async function pullInto(b) {
+      const current = refsData.current;
+      const mode = await modal({
+        title: `Pull ${b.name} into ${current}`,
+        body: [h('div', { class: 'mu sm', text: 'Fast-forward only fails if the branches have diverged. Rebase replays your commits on top of the remote branch.' })],
+        buttons: [{ label: 'Cancel', value: null }, { label: 'Fast-forward only', value: 'ff' }, { label: 'Rebase', kind: 'pri', value: 'rebase' }],
+      });
+      if (!mode) return;
+      const r = await run(`Pulling ${b.name}…`, () => api('pull', { repo, remote: b.remote, branch: b.branch, rebase: mode === 'rebase' }), { okMsg: (x) => (x && x.ok ? `Pulled ${b.name}.` : null) });
+      after(r, 'Pull');
+    }
+    async function newWorktree(kind, b) {
+      const slug = (kind === 'remote' ? b.branch : b.name).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'worktree';
+      const base = repo.replace(/[\\/]+$/, '');
+      const fields = [{ key: 'dir', label: 'Folder', value: `${base}-${slug}`, hint: 'Must be empty or not exist yet' }];
+      if (kind === 'remote') fields.push({ key: 'newBranch', label: 'New branch', value: b.branch, hint: 'A local branch to create for the worktree' });
+      else if (kind === 'tag') fields.push({ key: 'newBranch', label: 'New branch', placeholder: 'Leave empty for a detached checkout' });
+      else if (b.current) fields.push({ key: 'newBranch', label: 'New branch', value: `${b.name}-wt`, hint: `${b.name} is checked out here, so the worktree needs its own branch` });
+      else fields.push({ key: 'newBranch', label: 'New branch', placeholder: `Leave empty to check out ${b.name}` });
+      const v = await form({ title: `New worktree from ${b.name}`, fields, ok: 'Create' });
+      if (!v || !v.dir.trim()) return;
+      const newBranch = (v.newBranch || '').trim() || null;
+      if ((kind === 'remote' || b.current) && !newBranch) { toast('This worktree needs a new branch name.', 'err'); return; }
+      const r = await run('Creating worktree…', () => api('addWorktree', { repo, dir: v.dir.trim(), ref: b.name, newBranch }), { okMsg: `Worktree created at ${v.dir.trim()}.` });
+      if (r !== undefined) App.bus.emit('repo:changed');
     }
     async function seq(op, c, label) {
       const r = await run(label, () => api(op, { repo, hash: c.hash }), { okMsg: (x) => (x && x.ok ? 'Done.' : null) });

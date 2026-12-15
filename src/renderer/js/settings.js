@@ -233,5 +233,5 @@
     return (await run('Deleting…', () => api('accounts:remove', { id: a.id }), { okMsg: 'Account deleted.' })) !== undefined;
   }
 
-  App.Settings = { open };
+  App.Settings = { open, addRemoteDialog, editUrl, renameRemote, removeRemote };
 })(window.App);

@@ -432,19 +432,20 @@ function parseNameStatusZ(out) {
 
 // Files that differ between two revisions (any branch), e.g. a commit vs HEAD.
 // Status letters read "from rev to against": A = added since rev.
+// `against` null = the working tree.
 async function compareFiles(repo, rev, against = 'HEAD') {
-  assertSafeRef(rev); assertSafeRef(against);
-  const r = await git(repo, ['diff', '--name-status', '-M', '-z', rev, against, '--']);
+  assertSafeRef(rev); if (against !== null) assertSafeRef(against);
+  const r = await git(repo, ['diff', '--name-status', '-M', '-z', rev, ...(against === null ? [] : [against]), '--']);
   return parseNameStatusZ(r.stdout);
 }
 
 // Diff of one file between two revisions. `orig` is the old name of a rename.
 async function compareDiff(repo, rev, against, file, orig = null) {
-  assertSafeRef(rev); assertSafeRef(against || 'HEAD');
+  assertSafeRef(rev); if (against !== null) assertSafeRef(against || 'HEAD');
   resolveInRepo(repo, file);
   const files = [file];
   if (orig) { resolveInRepo(repo, orig); files.unshift(orig); }
-  return (await git(repo, ['diff', '-M', rev, against || 'HEAD', '--', ...files])).stdout;
+  return (await git(repo, ['diff', '-M', rev, ...(against === null ? [] : [against || 'HEAD']), '--', ...files])).stdout;
 }
 
 // Which of `paths` (files or folders) git tracks: the tracked files under them.
@@ -590,8 +591,12 @@ async function applyHunk(repo, file, index, mode, { expect = null } = {}) {
 async function refs(repo) {
   const fmt = ['%(refname)', '%(objectname:short)', '%(upstream:short)', '%(upstream:track)', '%(HEAD)',
     '%(committerdate:iso8601)', '%(contents:subject)'].join(FS);
-  const r = await git(repo, ['for-each-ref', `--format=${fmt}`, 'refs/heads', 'refs/remotes', 'refs/tags'], { allowFail: true });
-  return parseRefs(r.stdout);
+  const [r, rn] = await Promise.all([
+    git(repo, ['for-each-ref', `--format=${fmt}`, 'refs/heads', 'refs/remotes', 'refs/tags'], { allowFail: true }),
+    git(repo, ['remote'], { allowFail: true }),
+  ]);
+  // remoteNames: every configured remote, including ones with no fetched branches yet
+  return { ...parseRefs(r.stdout), remoteNames: rn.stdout.split('\n').map((x) => x.trim()).filter(Boolean) };
 }
 
 async function branches(repo) {
@@ -642,9 +647,63 @@ async function merge(repo, ref, { noFf = false, squash = false } = {}) {
   return runSequencer(repo, args);
 }
 
-async function rebase(repo, onto) {
+// With `branch`, git checks that branch out first and rebases it onto `onto`.
+async function rebase(repo, onto, branch = null) {
   assertSafeRef(onto);
-  return runSequencer(repo, ['rebase', onto]);
+  if (branch) assertSafeRef(branch);
+  return runSequencer(repo, branch ? ['rebase', onto, branch] : ['rebase', onto]);
+}
+
+// Set (or with upstream null, remove) the branch a local branch tracks.
+async function setUpstream(repo, branch, upstream) {
+  assertSafeRef(branch);
+  if (upstream === null) await git(repo, ['branch', '--unset-upstream', branch]);
+  else { assertSafeRef(upstream); await git(repo, ['branch', `--set-upstream-to=${upstream}`, branch]); }
+}
+
+// Fast-forward a local branch from its upstream. The current branch is pulled
+// (--ff-only); any other branch is fetched straight into its ref, which git
+// refuses unless it is a fast-forward.
+async function updateBranch(repo, branch) {
+  assertSafeRef(branch);
+  const cur = (await git(repo, ['symbolic-ref', '--short', '-q', 'HEAD'], { allowFail: true })).stdout.trim();
+  const remote = (await git(repo, ['config', '--get', `branch.${branch}.remote`], { allowFail: true })).stdout.trim();
+  const merge = (await git(repo, ['config', '--get', `branch.${branch}.merge`], { allowFail: true })).stdout.trim();
+  if (!remote || !merge) throw new Error(`${branch} has no tracked branch.`);
+  if (remote === '.') throw new Error(`${branch} tracks a local branch; update that branch instead.`);
+  assertSafeName(remote); assertSafeRef(merge);
+  if (!merge.startsWith('refs/heads/')) throw new Error(`Unexpected upstream ${merge}.`);
+  if (branch === cur) return runSequencer(repo, ['pull', '--ff-only', remote, merge]);
+  const r = await git(repo, ['fetch', remote, `${merge}:refs/heads/${branch}`]);
+  return { ok: true, output: (r.stdout + r.stderr).trim() };
+}
+
+// git worktree add [-b newBranch] <dir> <ref>. The caller checks dir is allowed.
+async function addWorktree(repo, dir, ref, { newBranch = null } = {}) {
+  assertSafeRef(ref);
+  if (typeof dir !== 'string' || !path.isAbsolute(dir)) throw new Error('Worktree folder must be an absolute path.');
+  // Resolve links on the deepest existing ancestor, then refuse anything inside a
+  // .git folder or the repository's git dir: files checked out there (hooks, config)
+  // would become live git configuration.
+  let base = path.resolve(dir); const tail = [];
+  while (!fs.existsSync(base)) { const up = path.dirname(base); if (up === base) break; tail.unshift(path.basename(base)); base = up; }
+  const real = path.join(fs.realpathSync.native(base), ...tail);
+  const norm = (x) => (process.platform === 'win32' ? x.toLowerCase() : x);
+  if (real.split(/[\\/]+/).some((seg) => norm(seg) === '.git')) throw new Error('A worktree cannot be created inside a .git folder.');
+  const gitDirs = (await git(repo, ['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir'])).stdout.split(/\r?\n/).filter(Boolean);
+  for (const g of gitDirs) {
+    const gr = norm(fs.realpathSync.native(g));
+    const rr = norm(real);
+    if (rr === gr || rr.startsWith(gr + path.sep)) throw new Error("A worktree cannot be created inside the repository's git folder.");
+  }
+  if (fs.existsSync(real) && !fs.statSync(real).isDirectory()) throw new Error('That path is a file, not a folder.');
+  if (fs.existsSync(real) && fs.readdirSync(real).length) throw new Error('That folder already exists and is not empty.');
+  dir = real;
+  const args = ['worktree', 'add'];
+  if (newBranch) { assertSafeRef(newBranch); args.push('-b', newBranch); }
+  args.push('--', dir, ref);
+  const r = await git(repo, args);
+  return (r.stdout + r.stderr).trim();
 }
 
 async function cherryPick(repo, hash) {
@@ -961,7 +1020,7 @@ module.exports = {
   findInnerRepos, samePath, showFile, readWorkingFile, listFiles, blame,
   fileDiff, applyHunk,
   refs, branches, checkout, checkoutRemote, createBranch, deleteBranch, deleteRemoteBranch, renameBranch,
-  merge, rebase, cherryPick, revert, reset, createTag, deleteTag, pushTag,
+  merge, rebase, setUpstream, updateBranch, addWorktree, cherryPick, revert, reset, createTag, deleteTag, pushTag,
   stashList, stashSave, stashApply, stashDrop, stashFiles, stashDiff,
   cleanPreview, clean, conflictState, sequencer, mergeData, resolveFile, checkoutSide,
   remotes, addRemote, removeRemote, renameRemote, setRemoteUrl,

@@ -10,7 +10,7 @@ const CHANNELS = new Set([
   'editor:read', 'editor:save',
   'graph', 'commitDetails', 'commitDiff', 'compareFiles', 'compareDiff', 'cherryPick', 'revert', 'reset',
   'refs', 'checkout', 'checkoutRemote', 'createBranch', 'deleteBranch', 'deleteRemoteBranch', 'renameBranch',
-  'merge', 'rebase', 'createTag', 'deleteTag', 'pushTag',
+  'merge', 'rebase', 'setUpstream', 'updateBranch', 'addWorktree', 'createTag', 'deleteTag', 'pushTag',
   'stashList', 'stashSave', 'stashApply', 'stashDrop', 'stashFiles', 'stashDiff',
   'conflictState', 'sequencer', 'mergeData', 'resolveFile', 'checkoutSide',
   'remotes', 'addRemote', 'removeRemote', 'renameRemote', 'setRemoteUrl',
